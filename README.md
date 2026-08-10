@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gym Management & Member Fitness Platform
 
-## Getting Started
+A comprehensive two-sided web application built to streamline gym operations for owners and trainers while providing a unified fitness tracking experience for members.
 
-First, run the development server:
+## 🚀 Tech Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Framework**: [Next.js 16](https://nextjs.org/) (App Router)
+- **Language**: [TypeScript](https://www.typescriptlang.org/)
+- **Styling**: Vanilla CSS with CSS Modules (Dark mode ready, Glassmorphism aesthetics)
+- **Database & Auth**: [Supabase](https://supabase.com/) (PostgreSQL & `@supabase/ssr`)
+- **Icons**: [Lucide React](https://lucide.dev/)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## ✨ Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Owner / Admin Experience
+- **Dashboard**: Track KPIs (total members, revenue) and monitor upcoming membership renewals.
+- **Member Management**: Add new members, view detailed profiles, and manually record payments.
+- **Plan Management**: Create flexible gym membership plans with specific durations and features.
+- **Attendance**: Quickly search members and mark daily attendance.
+- **Templates**: Build reusable Workout and Diet templates to assign to members.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Member Experience
+- **Member Dashboard**: View active membership plan, expiration date, and recent payments.
+- **Workout Logs**: Log daily assigned workouts (sets, reps, weights).
+- **Diet Logs**: Track daily meals and water intake against goals.
+- **Progress Tracking**: Log body weight daily and view historical progress.
 
-## Learn More
+## 🛠️ Getting Started
 
-To learn more about Next.js, take a look at the following resources:
+### Prerequisites
+- Node.js 18+ and npm installed
+- A [Supabase](https://supabase.com/) account and project
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Installation
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. **Clone the repository:**
+   ```bash
+   git clone <repository-url>
+   cd GymManagement
+   ```
 
-## Deploy on Vercel
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+3. **Set up Supabase Environment Variables:**
+   Create a `.env.local` file in the root directory and add your Supabase credentials:
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://<your-project-id>.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=<your-anon-key>
+   DATABASE_URL=postgresql://postgres.<your-project-id>:<your-password>@aws-0-<region>.pooler.supabase.com:6543/postgres
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. **Initialize the Database:**
+   Run the schema setup script against your database to create the required tables:
+   ```bash
+   node apply-schema.js
+   ```
+
+5. **Start the development server:**
+   ```bash
+   npm run dev
+   ```
+
+6. Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+## 💡 Usage flow
+1. Go to `/signup` and create an account. Select **Owner** to initialize a new Gym Profile.
+2. Go to `/plans` and create your first membership plan.
+3. Once the setup is complete, you can start onboarding members or creating workout/diet templates!
+
+## 📄 License
+MIT License

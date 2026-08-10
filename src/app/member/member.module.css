@@ -1,0 +1,75 @@
+.container {
+  padding: var(--spacing-6);
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: var(--spacing-6);
+}
+
+.welcomeText {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.subText {
+  color: var(--text-secondary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--spacing-6);
+}
+
+.planCard {
+  background-color: var(--primary);
+  color: white;
+  border: none;
+}
+
+.planTitle {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.planName {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-top: var(--spacing-2);
+}
+
+.planDates {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--spacing-6);
+  font-size: 0.875rem;
+  background-color: rgba(0, 0, 0, 0.2);
+  padding: var(--spacing-3);
+  border-radius: var(--radius-md);
+}
+
+.detailRow {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--spacing-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.detailRow:last-child {
+  border-bottom: none;
+}
+
+.detailLabel {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.detailValue {
+  color: var(--text-primary);
+  font-weight: 500;
+}

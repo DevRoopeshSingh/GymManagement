@@ -1,0 +1,70 @@
+.container {
+  padding: var(--spacing-6);
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: var(--spacing-6);
+}
+
+.title {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.subText {
+  color: var(--text-secondary);
+}
+
+.card {
+  margin-bottom: var(--spacing-6);
+}
+
+.dayTitle {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: var(--spacing-4);
+}
+
+.exerciseList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.exerciseItem {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--spacing-4);
+}
+
+.exerciseItem:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.exerciseName {
+  font-weight: 600;
+  margin-bottom: var(--spacing-2);
+}
+
+.logGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-2);
+  align-items: center;
+}
+
+.logLabel {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--spacing-6);
+}

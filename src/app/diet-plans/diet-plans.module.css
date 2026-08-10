@@ -1,0 +1,93 @@
+.container {
+  padding: var(--spacing-6);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-6);
+}
+
+.title {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--spacing-6);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-top: var(--spacing-2);
+}
+
+.badgeWeightLoss {
+  background-color: rgba(16, 185, 129, 0.1);
+  color: var(--success);
+}
+
+.badgeMuscleGain {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: var(--warning);
+}
+
+.badgeMaintenance {
+  background-color: rgba(59, 130, 246, 0.1);
+  color: #3b82f6; /* Blue */
+}
+
+.mealsList {
+  margin-top: var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.mealItem {
+  background-color: var(--background);
+  padding: var(--spacing-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+
+.mealName {
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin-bottom: var(--spacing-1);
+}
+
+.foodItems {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.macros {
+  margin-top: var(--spacing-4);
+  padding: var(--spacing-3);
+  background-color: rgba(79, 70, 229, 0.05);
+  border-radius: var(--radius-md);
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-6);
+  padding-top: var(--spacing-4);
+  border-top: 1px solid var(--border);
+}
