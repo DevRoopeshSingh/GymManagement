@@ -1,6 +1,6 @@
 /**
  * Validates and returns public Supabase configuration.
- * Never add service-role keys to NEXT_PUBLIC_ variables.
+ * Never add service-role or secret keys to NEXT_PUBLIC_ variables.
  */
 export function getSupabaseEnv() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -20,4 +20,25 @@ export function hasSupabaseEnv(): boolean {
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
   );
+}
+
+/**
+ * Validates and returns server-only Supabase secret credentials.
+ * Must only ever be called on the server.
+ */
+export function getSupabaseAdminEnv() {
+  if (typeof window !== 'undefined') {
+    throw new Error('getSupabaseAdminEnv() cannot be called in the browser.');
+  }
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+
+  if (!url || !secretKey) {
+    throw new Error(
+      'Missing server Supabase environment variables. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY in .env.local.'
+    );
+  }
+
+  return { url, secretKey };
 }

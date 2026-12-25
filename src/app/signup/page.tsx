@@ -6,94 +6,86 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
-import { createClient } from '@/utils/supabase/client';
 import styles from './signup.module.css';
-
-type Role = 'owner' | 'member' | 'trainer';
 
 export default function Signup() {
   const router = useRouter();
-  const [step, setStep] = useState(1);
-  const [role, setRole] = useState<Role>('owner');
+  const [step, setStep] = useState<1 | 2>(1);
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Step 1 data
+  // Step 1: Owner account
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
 
-  // Step 2 data (Owner only)
+  // Step 2: Gym profile
   const [gymName, setGymName] = useState('');
   const [address, setAddress] = useState('');
 
-  const handleNext = async (e: React.FormEvent) => {
+  const handleNext = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !password) {
-      setError('Please fill in all basic information');
+    if (!name.trim() || !email.trim() || !password) {
+      setError('Please fill in your name, email, and password.');
+      return;
+    }
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters.');
       return;
     }
     setError('');
-
-    if (role === 'owner') {
-      setStep(2);
-    } else {
-      // Supabase signup for members/trainers
-      const supabase = createClient();
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            name,
-            role,
-          }
-        }
-      });
-
-      if (error) {
-        setError(error.message);
-        return;
-      }
-      router.push('/member');
-    }
+    setStep(2);
   };
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (role === 'owner' && (!gymName || !address)) {
-      setError('Please fill in all gym details');
+    if (!gymName.trim() || !address.trim()) {
+      setError('Please fill in your gym name and address.');
       return;
     }
-    
-    const supabase = createClient();
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          name,
-          role,
-          gymName,
-          address
-        }
+
+    setError('');
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch('/api/auth/signup-owner', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim() || undefined,
+          password,
+          gymName: gymName.trim(),
+          address: address.trim(),
+        }),
+      });
+
+      const data = (await response.json()) as { error?: string; redirectTo?: string };
+      if (!response.ok) {
+        setError(data.error ?? 'Could not complete signup.');
+        setIsSubmitting(false);
+        return;
       }
-    });
 
-    if (error) {
-      setError(error.message);
-      return;
+      router.push(data.redirectTo ?? '/dashboard');
+      router.refresh();
+    } catch {
+      setError('Unable to reach server. Please try again.');
+      setIsSubmitting(false);
     }
-
-    router.push('/dashboard');
   };
 
   return (
     <div className={styles.container}>
       <Card className={styles.card}>
         <CardHeader>
-          <CardTitle>{step === 1 ? 'Create an account' : 'Setup your Gym'}</CardTitle>
+          <CardTitle>{step === 1 ? 'Register your Gym' : 'Setup your Gym'}</CardTitle>
           <CardDescription>
-            {step === 1 ? 'Join us and start your fitness journey' : 'Tell us about your fitness center'}
+            {step === 1
+              ? 'Public signup creates a new gym and its owner account.'
+              : 'Tell us about your fitness center (timezone defaults to Asia/Kolkata)'}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -101,46 +93,88 @@ export default function Signup() {
 
           {step === 1 && (
             <form className={styles.form} onSubmit={handleNext}>
-              <div className={styles.roleSelect}>
-                {(['owner', 'member', 'trainer'] as Role[]).map((r) => (
-                  <div
-                    key={r}
-                    className={`${styles.roleOption} ${role === r ? styles.selected : ''}`}
-                    onClick={() => setRole(r)}
-                  >
-                    {r.charAt(0).toUpperCase() + r.slice(1)}
-                  </div>
-                ))}
-              </div>
+              <Input
+                label="Full Name"
+                placeholder="John Doe"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+              <Input
+                label="Email"
+                type="email"
+                placeholder="owner@gym.com"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+              <Input
+                label="Phone (Optional)"
+                type="tel"
+                placeholder="+91 9876543210"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+              <Input
+                label="Password"
+                type="password"
+                placeholder="At least 8 characters"
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                minLength={8}
+                required
+              />
 
-              <Input label="Full Name" placeholder="John Doe" value={name} onChange={(e) => setName(e.target.value)} />
-              <Input label="Email or Phone" placeholder="john@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-              <Input label="Password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} />
-              
               <div className={styles.actions}>
                 <Button type="submit" variant="primary" fullWidth>
-                  {role === 'owner' ? 'Continue' : 'Sign Up'}
+                  Continue
                 </Button>
               </div>
             </form>
           )}
 
-          {step === 2 && role === 'owner' && (
+          {step === 2 && (
             <form className={styles.form} onSubmit={handleSignup}>
-              <Input label="Gym Name" placeholder="FitZone Gym" value={gymName} onChange={(e) => setGymName(e.target.value)} />
-              <Input label="Gym Address" placeholder="123 Main St, City" value={address} onChange={(e) => setAddress(e.target.value)} />
-              
+              <Input
+                label="Gym Name"
+                placeholder="FitZone Gym"
+                value={gymName}
+                onChange={(e) => setGymName(e.target.value)}
+                required
+              />
+              <Input
+                label="Gym Address"
+                placeholder="123 Main St, City"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                required
+              />
+
               <div className={styles.actions}>
-                <Button type="button" variant="ghost" onClick={() => setStep(1)}>Back</Button>
-                <Button type="submit" variant="primary" fullWidth>Complete Setup</Button>
+                <Button type="button" variant="ghost" onClick={() => setStep(1)} disabled={isSubmitting}>
+                  Back
+                </Button>
+                <Button type="submit" variant="primary" fullWidth disabled={isSubmitting}>
+                  {isSubmitting ? 'Creating gym...' : 'Complete Setup'}
+                </Button>
               </div>
             </form>
           )}
 
           {step === 1 && (
-            <div className={styles.footer}>
-              Already have an account? <Link href="/login" className={styles.link}>Log in</Link>
-            </div>
+            <>
+              <div className={styles.footer}>
+                Already have an account?{' '}
+                <Link href="/login" className={styles.link}>
+                  Log in
+                </Link>
+              </div>
+              <div className={styles.footer} style={{ marginTop: '0.25rem' }}>
+                Are you a trainer or member? Ask your gym owner for an invite link.
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

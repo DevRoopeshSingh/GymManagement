@@ -2,13 +2,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--spacing-4) var(--spacing-8);
+  padding: var(--spacing-3) var(--spacing-6);
   background-color: var(--surface);
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
   z-index: 50;
   box-shadow: var(--shadow-sm);
+  gap: var(--spacing-4);
 }
 
 .logo {
@@ -18,12 +19,14 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
+  flex-shrink: 0;
 }
 
 .links {
   display: flex;
   align-items: center;
   gap: var(--spacing-4);
+  flex-wrap: wrap;
 }
 
 .link {
@@ -33,7 +36,8 @@
   transition: color 0.2s ease;
 }
 
-.link:hover {
+.link:hover,
+.linkActive {
   color: var(--primary);
 }
 
@@ -41,14 +45,88 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-3);
+  flex-shrink: 0;
 }
 
-@media (max-width: 768px) {
+.roleBadge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.2rem 0.5rem;
+  border-radius: 9999px;
+  background-color: rgba(79, 70, 229, 0.1);
+  color: var(--primary);
+}
+
+.userName {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.mobileToggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  padding: var(--spacing-1);
+  border-radius: var(--radius-md);
+}
+
+.mobileMenu {
+  display: none;
+}
+
+@media (max-width: 900px) {
   .navbar {
     padding: var(--spacing-3) var(--spacing-4);
   }
-  
-  .links {
-    display: none; /* Hide links on mobile for now */
+
+  .links,
+  .actions {
+    display: none;
+  }
+
+  .mobileToggle {
+    display: inline-flex;
+  }
+
+  .mobileMenu {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    padding: var(--spacing-4);
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+    position: sticky;
+    top: 57px;
+    z-index: 49;
+  }
+
+  .mobileLinks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+  }
+
+  .mobileLink {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: var(--spacing-2) 0;
+  }
+
+  .mobileLinkActive {
+    color: var(--primary);
+  }
+
+  .mobileFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: var(--spacing-3);
+    border-top: 1px solid var(--border);
+    gap: var(--spacing-3);
   }
 }

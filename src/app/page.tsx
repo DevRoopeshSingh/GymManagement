@@ -12,14 +12,14 @@ export default function Home() {
           Manage Your Gym with <span className={styles.highlight}>Ease</span>
         </h1>
         <p className={styles.description}>
-          The all-in-one platform for gym owners to manage memberships, and for members to track workouts and progress.
+          One platform for gym owners to run operations, trainers to coach assigned members, and members to track workouts, diet, and progress.
         </p>
         <div className={styles.actions}>
           <Link href="/signup">
-            <Button variant="primary">Get Started as Owner</Button>
+            <Button variant="primary">Register Your Gym</Button>
           </Link>
           <Link href="/login">
-            <Button variant="secondary">Member Login</Button>
+            <Button variant="secondary">Sign In</Button>
           </Link>
         </div>
       </section>
@@ -28,24 +28,24 @@ export default function Home() {
         <Card className={styles.featureCard}>
           <CardHeader>
             <Users className={styles.featureIcon} size={32} />
-            <CardTitle>Member Management</CardTitle>
-            <CardDescription>Keep track of all your members, their plans, and progress in one place.</CardDescription>
+            <CardTitle>Owner &amp; Trainer Tools</CardTitle>
+            <CardDescription>Manage members, invite trainers and members securely, and track daily attendance.</CardDescription>
           </CardHeader>
         </Card>
-        
+
         <Card className={styles.featureCard}>
           <CardHeader>
             <Activity className={styles.featureIcon} size={32} />
-            <CardTitle>Workout & Diet Plans</CardTitle>
-            <CardDescription>Assign personalized workout and diet plans to members.</CardDescription>
+            <CardTitle>Workout &amp; Diet Tracking</CardTitle>
+            <CardDescription>Assign personalized workout and diet plans and monitor member progress over time.</CardDescription>
           </CardHeader>
         </Card>
 
         <Card className={styles.featureCard}>
           <CardHeader>
             <CreditCard className={styles.featureIcon} size={32} />
-            <CardTitle>Billing & Renewals</CardTitle>
-            <CardDescription>Never miss a payment with automated reminders and renewal tracking.</CardDescription>
+            <CardTitle>Billing &amp; Renewals</CardTitle>
+            <CardDescription>Record payments, track active memberships, and never miss an upcoming renewal.</CardDescription>
           </CardHeader>
         </Card>
       </section>
