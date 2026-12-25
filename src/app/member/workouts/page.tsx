@@ -34,7 +34,7 @@ export default function MemberWorkouts() {
   return (
     <div className={styles.container}>
       <header className={styles.header}>
-        <h1 className={styles.title}>Today's Workout</h1>
+        <h1 className={styles.title}>Today&apos;s Workout</h1>
         <p className={styles.subText}>{todayWorkout.day} Routine</p>
       </header>
 

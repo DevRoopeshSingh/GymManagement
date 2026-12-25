@@ -33,7 +33,7 @@ export default function MemberDiet() {
   return (
     <div className={styles.container}>
       <header className={styles.header}>
-        <h1 className={styles.title}>Today's Diet</h1>
+        <h1 className={styles.title}>Today&apos;s Diet</h1>
         <p className={styles.subText}>Track your meals and hydration</p>
       </header>
 

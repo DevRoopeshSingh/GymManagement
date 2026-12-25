@@ -45,7 +45,7 @@ export default function MemberProgress() {
 
       <Card className={styles.card}>
         <CardHeader>
-          <CardTitle>Log Today's Weight</CardTitle>
+          <CardTitle>Log Today&apos;s Weight</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogProgress}>

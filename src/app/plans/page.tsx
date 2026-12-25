@@ -8,20 +8,39 @@ import { Input } from '@/components/ui/Input';
 import { createClient } from '@/utils/supabase/client';
 import styles from './plans.module.css';
 
-export default function PlansList() {
-  const [plans, setPlans] = useState<any[]>([]);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  
-  // Fetch plans on mount
-  React.useEffect(() => {
-    fetchPlans();
-  }, []);
+interface Plan {
+  id: string;
+  gym_id: string;
+  name: string;
+  duration_days: number;
+  price: number;
+  features_json: string[] | null;
+  created_at: string;
+}
 
-  const fetchPlans = async () => {
+export default function PlansList() {
+  const [plans, setPlans] = useState<Plan[]>([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const fetchPlans = React.useCallback(async () => {
     const supabase = createClient();
     const { data } = await supabase.from('plans').select('*').order('created_at', { ascending: false });
-    if (data) setPlans(data);
-  };
+    if (data) setPlans(data as Plan[]);
+  }, []);
+
+  // Fetch plans on mount
+  React.useEffect(() => {
+    let active = true;
+    const loadPlans = async () => {
+      const supabase = createClient();
+      const { data } = await supabase.from('plans').select('*').order('created_at', { ascending: false });
+      if (active && data) setPlans(data as Plan[]);
+    };
+    void loadPlans();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Form state
   const [planName, setPlanName] = useState('');
