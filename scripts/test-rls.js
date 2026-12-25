@@ -742,6 +742,30 @@ async function main() {
       });
     });
 
+    // -------------------------------------------------------------------------
+    // 8. service_role can perform server-side signup & invite operations
+    // -------------------------------------------------------------------------
+    await test('service_role can insert users, gym_profiles, and gym_staff (owner signup flow)', async () => {
+      const srOwner = crypto.randomUUID();
+      const srGym = crypto.randomUUID();
+      await client.query('SET LOCAL ROLE service_role');
+      await client.query(
+        `INSERT INTO public.users (id, role, name, email, phone) VALUES ($1, 'owner', 'SR Owner', $2, NULL)`,
+        [srOwner, `sr-${srOwner}@test.local`]
+      );
+      await client.query(
+        `INSERT INTO public.gym_profiles (gym_id, owner_user_id, name, address, timezone, currency)
+         VALUES ($1, $2, 'SR Gym', 'Addr', 'Asia/Kolkata', 'INR')`,
+        [srGym, srOwner]
+      );
+      await client.query(
+        `INSERT INTO public.gym_staff (gym_id, user_id, role, status) VALUES ($1, $2, 'owner', 'active')`,
+        [srGym, srOwner]
+      );
+      const readBack = await client.query(`SELECT role FROM public.users WHERE id = $1`, [srOwner]);
+      assert.strictEqual(readBack.rows[0].role, 'owner');
+    });
+
     // Always roll back test data
     await client.query('ROLLBACK');
 
