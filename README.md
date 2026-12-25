@@ -45,25 +45,33 @@ A comprehensive two-sided web application built to streamline gym operations for
    ```
 
 3. **Set up Supabase Environment Variables:**
-   Create a `.env.local` file in the root directory and add your Supabase credentials:
+   Create a `.env.local` file in the root directory and add your development Supabase credentials:
    ```env
    NEXT_PUBLIC_SUPABASE_URL=https://<your-project-id>.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=<your-anon-key>
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<your-publishable-key>
    DATABASE_URL=postgresql://postgres.<your-project-id>:<your-password>@aws-0-<region>.pooler.supabase.com:6543/postgres
    ```
+   *(Never put a service-role or secret key in any `NEXT_PUBLIC_` variable.)*
 
-4. **Initialize the Database:**
-   Run the schema setup script against your database to create the required tables:
+4. **Run Database Migrations:**
+   Apply all numbered migrations in `supabase/migrations/` to your development database:
    ```bash
-   node apply-schema.js
+   npm run db:migrate
+   ```
+   *(Safe to re-run — applied migrations are recorded in `public.schema_migrations`.)*
+
+5. **Verify Row Level Security (optional, recommended after migrations):**
+   Run the two-gym RLS test suite as `anon` and `authenticated` roles (all test data is rolled back automatically):
+   ```bash
+   npm run test:rls
    ```
 
-5. **Start the development server:**
+6. **Start the development server:**
    ```bash
    npm run dev
    ```
 
-6. Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+7. Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
 ## 💡 Usage flow
 1. Go to `/signup` and create an account. Select **Owner** to initialize a new Gym Profile.

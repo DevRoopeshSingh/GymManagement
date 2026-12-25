@@ -5,9 +5,9 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // CommonJS helper scripts at repo root
+  // CommonJS helper scripts at repo root and scripts/
   {
-    files: ["*.js"],
+    files: ["*.js", "scripts/*.js"],
     rules: {
       "@typescript-eslint/no-require-imports": "off",
     },

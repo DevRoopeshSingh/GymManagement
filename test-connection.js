@@ -2,28 +2,32 @@ const { createClient } = require('@supabase/supabase-js');
 require('dotenv').config({ path: '.env.local' });
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabasePublishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  console.error("Missing credentials");
+if (!supabaseUrl || !supabasePublishableKey) {
+  console.error(
+    'Missing credentials. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.local.'
+  );
   process.exit(1);
 }
 
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
+const supabase = createClient(supabaseUrl, supabasePublishableKey);
 
 async function testConnection() {
   console.log(`Connecting to: ${supabaseUrl}`);
-  // We can test connection by trying to fetch from a table, even if it doesn't exist it will return a postgrest error rather than a connection error
-  const { data, error } = await supabase.from('gym_profiles').select('*').limit(1);
-  
+  const { data, error } = await supabase.from('gym_profiles').select('gym_id').limit(1);
+
   if (error) {
-    if (error.code === '42P01') {
-      console.log('✅ Connection successful! (Table gym_profiles does not exist yet, which means we reached the database but the schema is not applied).');
+    if (error.code === '42P01' || error.code === 'PGRST205') {
+      console.log('Connection successful (tables not migrated yet — run: npm run db:migrate).');
+    } else if (error.code === '42501') {
+      console.log('Connection successful (RLS correctly blocks logged-out access to gym_profiles).');
     } else {
-      console.log('❌ Connection error or other issue:', error.message);
+      console.error('Connection or query error:', error.code, error.message);
+      process.exit(1);
     }
   } else {
-    console.log('✅ Connection successful! Data:', data);
+    console.log('Connection successful. Returned rows for anon:', data.length);
   }
 }
 
