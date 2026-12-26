@@ -1,34 +1,99 @@
 .container {
-  padding: var(--spacing-6);
-  max-width: 800px;
+  padding: 2rem 1.5rem 3rem;
+  max-width: 860px;
   margin: 0 auto;
 }
 
+.heroBanner {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  min-height: 128px;
+  display: flex;
+  align-items: flex-end;
+  padding: 1.35rem 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-md);
+}
+
+.heroBanner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--border-rim);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.heroBannerImg {
+  object-fit: cover;
+  object-position: 70% 62%;
+  opacity: var(--banner-media-opacity);
+}
+
+.heroBannerScrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim-banner);
+  z-index: 1;
+}
+
+.heroBannerContent {
+  position: relative;
+  z-index: 2;
+}
+
 .header {
-  margin-bottom: var(--spacing-6);
+  margin-bottom: 1.5rem;
 }
 
 .title {
-  font-size: 1.875rem;
+  font-size: 1.9rem;
   font-weight: 700;
-  color: var(--text-primary);
+  letter-spacing: -0.03em;
+  color: var(--text-high);
 }
 
 .subText {
-  color: var(--text-secondary);
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
 }
 
 .card {
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-6);
+  position: relative;
+  background: var(--bg-card-gradient);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  padding: 1.5rem;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--border-rim);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
 }
 
 .searchSection {
   display: flex;
-  gap: var(--spacing-4);
-  margin-bottom: var(--spacing-6);
+  gap: 1rem;
+  margin-bottom: 1.25rem;
 }
 
 .searchInput {
@@ -38,42 +103,45 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-4);
+  gap: 0.75rem;
 }
 
 .memberItem {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--spacing-4);
-  border: 1px solid var(--border);
+  gap: 1rem;
+  padding: 0.95rem 1.1rem;
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  background-color: var(--background);
+  background-color: var(--surface-field);
 }
 
 .memberInfo {
   display: flex;
   flex-direction: column;
+  gap: 0.15rem;
 }
 
 .memberName {
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--text-high);
 }
 
 .memberPlan {
-  font-size: 0.875rem;
-  color: var(--text-secondary);
+  font-size: 0.82rem;
+  color: var(--text-muted);
 }
 
 .badge {
-  padding: 0.25rem 0.5rem;
+  padding: 0.22rem 0.6rem;
   border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-size: 0.74rem;
+  font-weight: 600;
 }
 
 .badgePresent {
-  background-color: rgba(16, 185, 129, 0.1);
-  color: var(--success);
+  background-color: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success-text);
 }

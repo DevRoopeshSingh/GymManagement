@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -97,7 +98,19 @@ export default function AcceptInvitePage() {
 
   return (
     <div className={styles.container}>
-      <Card className={styles.card}>
+      <div className={styles.backdropMedia} aria-hidden="true">
+        <Image
+          src="/images/invite-welcome.jpg"
+          alt=""
+          fill
+          sizes="100vw"
+          className={styles.backdropImg}
+        />
+        <div className={styles.backdropScrim} />
+      </div>
+
+      <div className={styles.shell}>
+        <Card className={styles.card}>
         <CardHeader>
           <CardTitle>Accept Invitation</CardTitle>
           <CardDescription>Set up your password to join your gym</CardDescription>
@@ -184,6 +197,28 @@ export default function AcceptInvitePage() {
           )}
         </CardContent>
       </Card>
+
+        <aside className={styles.showcase} aria-hidden="true">
+          <div className={styles.showcaseHero}>
+            <Image
+              src="/images/invite-welcome.jpg"
+              alt=""
+              fill
+              priority
+              sizes="(max-width: 1023px) 0px, 440px"
+              className={styles.showcaseImg}
+            />
+            <div className={styles.showcaseScrim} />
+            <div className={styles.showcaseCaption}>
+              <span className={styles.showcaseBadge}>Single-Use Invite</span>
+              <h2 className={styles.showcaseTitle}>Step onto your training floor.</h2>
+              <p className={styles.showcaseCopy}>
+                Your role and gym membership are verified securely on the server.
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

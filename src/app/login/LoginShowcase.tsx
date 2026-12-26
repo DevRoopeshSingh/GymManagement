@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { Activity, Flame, ShieldCheck, TrendingUp } from 'lucide-react';
 import styles from './login.module.css';
 
@@ -18,6 +19,12 @@ const RECENT_CHECKINS = [
   { initials: 'PM', name: 'Priya M.', time: '07:10 IST' },
 ];
 
+const ROLE_THUMBS = [
+  { role: 'Owners', src: '/images/signup-owner.jpg', alt: 'Gym owner managing floor operations' },
+  { role: 'Trainers', src: '/images/coaching-floor.jpg', alt: 'Trainer coaching an athlete' },
+  { role: 'Members', src: '/images/member-progress.jpg', alt: 'Member tracking body progress' },
+];
+
 /**
  * Purely decorative product preview for desktop viewports (>= 1024px).
  * Uses sample preview visuals only; never displays live tenant data before auth.
@@ -25,6 +32,18 @@ const RECENT_CHECKINS = [
 export function LoginShowcase() {
   return (
     <aside className={styles.showcase} aria-label="FitGym platform preview">
+      <div className={styles.showcaseMedia} aria-hidden="true">
+        <Image
+          src="/images/auth-strength.jpg"
+          alt=""
+          fill
+          priority
+          sizes="(max-width: 1023px) 0px, 50vw"
+          className={styles.showcaseMediaImg}
+        />
+        <div className={styles.showcaseMediaScrim} />
+      </div>
+
       <div className={styles.showcaseIntro}>
         <span className={styles.showcaseTag}>
           <ShieldCheck size={14} aria-hidden="true" />
@@ -39,16 +58,31 @@ export function LoginShowcase() {
       </div>
 
       <div className={styles.previewDeck} aria-hidden="true">
+        <div className={styles.athleteStrip}>
+          <Image
+            src="/images/login-athlete.jpg"
+            alt=""
+            fill
+            sizes="(max-width: 1023px) 0px, 520px"
+            className={styles.athleteStripImg}
+          />
+          <div className={styles.athleteStripScrim} />
+          <div className={styles.athleteStripCaption}>
+            <span className={styles.athleteStripLabel}>Built for serious training floors</span>
+            <span className={styles.livePill}>
+              <span className={styles.livePulse} />
+              Live Preview
+            </span>
+          </div>
+        </div>
+
         <div className={styles.previewCard}>
           <div className={styles.previewHeader}>
             <div className={styles.previewTitleGroup}>
-              <Activity size={16} color="#b6ff2e" />
+              <Activity size={16} color="var(--accent-text)" />
               <span>Attendance Pulse</span>
             </div>
-            <span className={styles.livePill}>
-              <span className={styles.livePulse} />
-              Preview
-            </span>
+            <span className={styles.checkinTime}>Asia/Kolkata</span>
           </div>
 
           <div className={styles.metricStrip}>
@@ -87,7 +121,7 @@ export function LoginShowcase() {
           <div className={styles.previewCard}>
             <div className={styles.previewHeader} style={{ marginBottom: '0.75rem' }}>
               <div className={styles.previewTitleGroup}>
-                <TrendingUp size={15} color="#2ef2c8" />
+                <TrendingUp size={15} color="var(--accent-mint-text)" />
                 <span>Morning Floor</span>
               </div>
             </div>
@@ -107,7 +141,7 @@ export function LoginShowcase() {
           <div className={styles.previewCard}>
             <div className={styles.streakCardBody}>
               <div className={styles.previewTitleGroup}>
-                <Flame size={15} color="#b6ff2e" />
+                <Flame size={15} color="var(--accent-text)" />
                 <span>Member Streak</span>
               </div>
               <div className={styles.streakValue}>
@@ -124,6 +158,22 @@ export function LoginShowcase() {
               </div>
             </div>
           </div>
+        </div>
+
+        <div className={styles.roleThumbRow}>
+          {ROLE_THUMBS.map((item) => (
+            <div key={item.role} className={styles.roleThumbCard}>
+              <Image
+                src={item.src}
+                alt={item.alt}
+                fill
+                sizes="(max-width: 1023px) 0px, 165px"
+                className={styles.roleThumbImg}
+              />
+              <div className={styles.roleThumbScrim} />
+              <span className={styles.roleThumbLabel}>{item.role}</span>
+            </div>
+          ))}
         </div>
       </div>
     </aside>

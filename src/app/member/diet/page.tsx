@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { GlassWater } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -32,9 +33,19 @@ export default function MemberDiet() {
 
   return (
     <div className={styles.container}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Today&apos;s Diet</h1>
-        <p className={styles.subText}>Track your meals and hydration</p>
+      <header className={styles.heroBanner}>
+        <Image
+          src="/images/wellness-nutrition.jpg"
+          alt="Balanced high-protein meal bowl and water bottle"
+          fill
+          sizes="(max-width: 820px) 100vw, 820px"
+          className={styles.heroBannerImg}
+        />
+        <div className={styles.heroBannerScrim} aria-hidden="true" />
+        <div className={styles.heroBannerContent}>
+          <h1 className={styles.title}>Today&apos;s Diet</h1>
+          <p className={styles.subText}>Track your meals and hydration</p>
+        </div>
       </header>
 
       {isSaved ? (

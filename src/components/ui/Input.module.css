@@ -1,54 +1,60 @@
 .wrapper {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-1);
+  gap: 0.42rem;
   width: 100%;
 }
 
 .label {
-  font-size: 0.875rem;
+  font-size: 0.82rem;
   font-weight: 500;
-  color: var(--text-primary);
+  color: var(--text-body);
 }
 
 .input {
   display: flex;
-  height: 2.5rem;
+  height: 2.7rem;
   width: 100%;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background-color: var(--surface);
-  padding: 0 var(--spacing-3);
-  font-size: 0.875rem;
-  color: var(--text-primary);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-field);
+  padding: 0 0.9rem;
+  font-size: 0.9rem;
+  color: var(--text-high);
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .input::placeholder {
-  color: var(--text-secondary);
+  color: var(--text-placeholder);
+}
+
+.input:hover:not(:focus):not(:disabled) {
+  border-color: var(--border-strong);
 }
 
 .input:focus {
   outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+  border-color: var(--accent-text);
+  background-color: var(--bg-field-focus);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .input:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
-  background-color: var(--background);
+  opacity: 0.55;
+  background-color: var(--surface-obsidian);
 }
 
 .error {
-  border-color: var(--error);
+  border-color: rgba(248, 113, 113, 0.7);
 }
 
 .error:focus {
-  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+  border-color: #f87171;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
 }
 
 .errorMessage {
-  font-size: 0.75rem;
-  color: var(--error);
+  font-size: 0.78rem;
+  color: var(--danger-text);
 }

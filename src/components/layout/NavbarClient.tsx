@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Dumbbell, Menu, X, LogOut } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { ThemeToggle } from './ThemeToggle';
 import { getRoleHomePath, type UserRole } from '@/utils/roles';
 import styles from './Navbar.module.css';
 
@@ -50,6 +51,7 @@ export function NavbarClient({ user }: NavbarClientProps) {
   const [loggingOut, setLoggingOut] = useState(false);
 
   const isLoginPage = pathname === '/login';
+  const isSignupPage = pathname === '/signup';
   const navLinks = user ? LINKS_BY_ROLE[user.role] : [];
   const logoHref = user ? getRoleHomePath(user.role) : '/';
 
@@ -67,10 +69,10 @@ export function NavbarClient({ user }: NavbarClientProps) {
 
   return (
     <>
-      <nav className={`${styles.navbar} ${isLoginPage ? styles.navbarObsidian : ''}`}>
+      <nav className={styles.navbar}>
         <Link href={logoHref} className={styles.logo} onClick={() => setMobileOpen(false)}>
           <span className={styles.logoMark}>
-            <Dumbbell size={isLoginPage ? 18 : 22} />
+            <Dumbbell size={18} />
           </span>
           <span>FitGym</span>
         </Link>
@@ -93,15 +95,14 @@ export function NavbarClient({ user }: NavbarClientProps) {
         )}
 
         <div className={styles.actions}>
+          <ThemeToggle />
           {user ? (
             <>
               <span className={styles.roleBadge}>{user.role}</span>
               <span className={styles.userName}>{user.name}</span>
               <Button variant="ghost" onClick={handleLogout} disabled={loggingOut}>
                 <LogOut size={16} />
-                <span style={{ marginLeft: '0.35rem' }}>
-                  {loggingOut ? 'Signing out...' : 'Log out'}
-                </span>
+                <span>{loggingOut ? 'Signing out...' : 'Log out'}</span>
               </Button>
             </>
           ) : (
@@ -111,9 +112,11 @@ export function NavbarClient({ user }: NavbarClientProps) {
                   Log in
                 </Link>
               )}
-              <Link href="/signup" className={`${styles.navBtn} ${styles.navBtnPrimary}`}>
-                Register Gym
-              </Link>
+              {!isSignupPage && (
+                <Link href="/signup" className={`${styles.navBtn} ${styles.navBtnPrimary}`}>
+                  Register Gym
+                </Link>
+              )}
             </>
           )}
         </div>
@@ -130,7 +133,7 @@ export function NavbarClient({ user }: NavbarClientProps) {
       </nav>
 
       {mobileOpen && (
-        <div className={`${styles.mobileMenu} ${isLoginPage ? styles.mobileMenuObsidian : ''}`}>
+        <div className={styles.mobileMenu}>
           {navLinks.length > 0 && (
             <div className={styles.mobileLinks}>
               {navLinks.map((item) => {
@@ -150,18 +153,17 @@ export function NavbarClient({ user }: NavbarClientProps) {
           )}
 
           <div className={styles.mobileFooter}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <ThemeToggle />
+              {user && <span className={styles.roleBadge}>{user.role}</span>}
+              {user && <span className={styles.userName}>{user.name}</span>}
+            </div>
             {user ? (
-              <>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <span className={styles.roleBadge}>{user.role}</span>
-                  <span className={styles.userName}>{user.name}</span>
-                </div>
-                <Button variant="ghost" onClick={handleLogout} disabled={loggingOut}>
-                  {loggingOut ? 'Signing out...' : 'Log out'}
-                </Button>
-              </>
+              <Button variant="ghost" onClick={handleLogout} disabled={loggingOut}>
+                {loggingOut ? 'Signing out...' : 'Log out'}
+              </Button>
             ) : (
-              <>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                 {!isLoginPage && (
                   <Link
                     href="/login"
@@ -171,14 +173,16 @@ export function NavbarClient({ user }: NavbarClientProps) {
                     Log in
                   </Link>
                 )}
-                <Link
-                  href="/signup"
-                  className={`${styles.navBtn} ${styles.navBtnPrimary}`}
-                  onClick={() => setMobileOpen(false)}
-                >
-                  Register Gym
-                </Link>
-              </>
+                {!isSignupPage && (
+                  <Link
+                    href="/signup"
+                    className={`${styles.navBtn} ${styles.navBtnPrimary}`}
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Register Gym
+                  </Link>
+                )}
+              </div>
             )}
           </div>
         </div>

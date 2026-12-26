@@ -1,82 +1,141 @@
 .container {
-  padding: var(--spacing-6);
+  padding: 2rem 1.5rem 3rem;
   max-width: 1200px;
   margin: 0 auto;
+}
+
+.heroBanner {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  min-height: 128px;
+  display: flex;
+  align-items: flex-end;
+  padding: 1.35rem 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-md);
+}
+
+.heroBanner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--border-rim);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.heroBannerImg {
+  object-fit: cover;
+  object-position: 60% 55%;
+  opacity: var(--banner-media-opacity);
+}
+
+.heroBannerScrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim-banner);
+  z-index: 1;
+}
+
+.heroBannerContent {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--spacing-6);
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
 }
 
 .title {
-  font-size: 1.875rem;
+  font-size: 1.9rem;
   font-weight: 700;
-  color: var(--text-primary);
+  letter-spacing: -0.03em;
+  color: var(--text-high);
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: var(--spacing-6);
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 1.25rem;
 }
 
 .badge {
   display: inline-block;
-  padding: 0.25rem 0.5rem;
+  padding: 0.2rem 0.58rem;
   border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  margin-top: var(--spacing-2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 0.5rem;
 }
 
 .badgeBeginner {
-  background-color: rgba(16, 185, 129, 0.1);
-  color: var(--success);
+  background-color: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success-text);
 }
 
 .badgeIntermediate {
-  background-color: rgba(245, 158, 11, 0.1);
-  color: var(--warning);
+  background-color: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning-text);
 }
 
 .badgeAdvanced {
-  background-color: rgba(239, 68, 68, 0.1);
-  color: var(--error);
+  background-color: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-text);
 }
 
 .daysList {
-  margin-top: var(--spacing-4);
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-3);
+  gap: 0.65rem;
 }
 
 .dayItem {
-  background-color: var(--background);
-  padding: var(--spacing-3);
+  background-color: var(--surface-field);
+  padding: 0.75rem 0.9rem;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
 }
 
 .dayName {
   font-weight: 600;
-  font-size: 0.875rem;
-  margin-bottom: var(--spacing-1);
+  font-size: 0.86rem;
+  color: var(--accent-text);
+  margin-bottom: 0.2rem;
 }
 
 .exercises {
-  font-size: 0.75rem;
-  color: var(--text-secondary);
+  font-size: 0.8rem;
+  color: var(--text-body);
+  line-height: 1.45;
 }
 
 .cardFooter {
   display: flex;
   justify-content: flex-end;
-  gap: var(--spacing-3);
-  margin-top: var(--spacing-6);
-  padding-top: var(--spacing-4);
-  border-top: 1px solid var(--border);
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--border-subtle);
 }

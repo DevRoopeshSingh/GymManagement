@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import styles from './diet-plans.module.css';
@@ -37,9 +38,19 @@ export default function DietPlansList() {
 
   return (
     <div className={styles.container}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Diet Templates</h1>
-        <Button variant="primary">Create Diet Plan</Button>
+      <header className={styles.heroBanner}>
+        <Image
+          src="/images/wellness-nutrition.jpg"
+          alt="Balanced meal prep bowl and water bottle"
+          fill
+          sizes="(max-width: 1200px) 100vw, 1200px"
+          className={styles.heroBannerImg}
+        />
+        <div className={styles.heroBannerScrim} aria-hidden="true" />
+        <div className={styles.heroBannerContent}>
+          <h1 className={styles.title}>Diet Templates</h1>
+          <Button variant="primary">Create Diet Plan</Button>
+        </div>
       </header>
 
       <div className={styles.grid}>

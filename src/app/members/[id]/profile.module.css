@@ -1,6 +1,6 @@
 .container {
-  padding: var(--spacing-6);
-  max-width: 1000px;
+  padding: 2rem 1.5rem 3rem;
+  max-width: 1040px;
   margin: 0 auto;
 }
 
@@ -8,48 +8,53 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--spacing-6);
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
 }
 
 .profileInfo {
   display: flex;
   align-items: center;
-  gap: var(--spacing-4);
+  gap: 1rem;
 }
 
 .avatar {
-  width: 64px;
-  height: 64px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
-  background-color: var(--primary);
-  color: white;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-mint));
+  color: var(--accent-ink);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 1.4rem;
+  font-weight: 800;
+  flex-shrink: 0;
 }
 
 .name {
-  font-size: 1.875rem;
+  font-size: 1.75rem;
   font-weight: 700;
-  color: var(--text-primary);
+  letter-spacing: -0.025em;
+  color: var(--text-high);
 }
 
 .phone {
-  color: var(--text-secondary);
+  color: var(--text-muted);
+  font-size: 0.9rem;
 }
 
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--spacing-6);
+  gap: 1.25rem;
 }
 
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-4);
+  gap: 1.25rem;
 }
 
 .cardHeader {
@@ -61,8 +66,10 @@
 .detailRow {
   display: flex;
   justify-content: space-between;
-  padding: var(--spacing-2) 0;
-  border-bottom: 1px solid var(--border);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .detailRow:last-child {
@@ -70,88 +77,115 @@
 }
 
 .detailLabel {
-  color: var(--text-secondary);
-  font-size: 0.875rem;
+  color: var(--text-muted);
+  font-size: 0.84rem;
 }
 
 .detailValue {
-  color: var(--text-primary);
+  color: var(--text-high);
   font-weight: 500;
+  font-size: 0.9rem;
 }
 
 .badge {
-  padding: 0.25rem 0.5rem;
+  display: inline-block;
+  padding: 0.22rem 0.6rem;
   border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
 .badgeActive {
-  background-color: rgba(16, 185, 129, 0.1);
-  color: var(--success);
+  background-color: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success-text);
 }
 
 .badgeExpired {
-  background-color: rgba(239, 68, 68, 0.1);
-  color: var(--error);
+  background-color: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-text);
 }
 
 /* Modal Styles */
 .modalOverlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  inset: 0;
+  background-color: var(--bg-modal-overlay);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 100;
-  padding: var(--spacing-4);
+  padding: 1rem;
 }
 
 .modalContent {
-  background-color: var(--surface);
-  border-radius: var(--radius-lg);
+  position: relative;
+  background: var(--bg-modal-gradient);
+  border-radius: var(--radius-xl);
   width: 100%;
   max-width: 500px;
   box-shadow: var(--shadow-lg);
 }
 
+.modalContent::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--border-rim);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
 .modalHeader {
-  padding: var(--spacing-4) var(--spacing-6);
-  border-bottom: 1px solid var(--border);
+  padding: 1.15rem 1.4rem;
+  border-bottom: 1px solid var(--border-subtle);
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
 .modalTitle {
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 600;
+  color: var(--text-high);
 }
 
 .closeBtn {
-  color: var(--text-secondary);
-  background: none;
-  border: none;
-  cursor: pointer;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.45rem;
+  padding: 0.25rem;
+}
+
+.closeBtn:hover {
+  color: var(--text-high);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .modalBody {
-  padding: var(--spacing-6);
+  padding: 1.4rem;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-4);
+  gap: 1rem;
 }
 
 .modalFooter {
-  padding: var(--spacing-4) var(--spacing-6);
-  border-top: 1px solid var(--border);
+  padding: 1rem 1.4rem;
+  border-top: 1px solid var(--border-subtle);
   display: flex;
   justify-content: flex-end;
-  gap: var(--spacing-3);
+  gap: 0.75rem;
 }
 
 @media (max-width: 768px) {

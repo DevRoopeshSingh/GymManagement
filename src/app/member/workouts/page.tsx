@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -33,9 +34,19 @@ export default function MemberWorkouts() {
 
   return (
     <div className={styles.container}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Today&apos;s Workout</h1>
-        <p className={styles.subText}>{todayWorkout.day} Routine</p>
+      <header className={styles.heroBanner}>
+        <Image
+          src="/images/auth-strength.jpg"
+          alt="Barbell plates in a dark strength gym"
+          fill
+          sizes="(max-width: 820px) 100vw, 820px"
+          className={styles.heroBannerImg}
+        />
+        <div className={styles.heroBannerScrim} aria-hidden="true" />
+        <div className={styles.heroBannerContent}>
+          <h1 className={styles.title}>Today&apos;s Workout</h1>
+          <p className={styles.subText}>{todayWorkout.day} Routine</p>
+        </div>
       </header>
 
       {isLogged ? (

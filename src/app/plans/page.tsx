@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -91,9 +92,19 @@ export default function PlansList() {
 
   return (
     <div className={styles.container}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Membership Plans</h1>
-        <Button variant="primary" onClick={() => setIsModalOpen(true)}>Create Plan</Button>
+      <header className={styles.heroBanner}>
+        <Image
+          src="/images/plans-membership.jpg"
+          alt="Minimalist dark gym locker lounge"
+          fill
+          sizes="(max-width: 1200px) 100vw, 1200px"
+          className={styles.heroBannerImg}
+        />
+        <div className={styles.heroBannerScrim} aria-hidden="true" />
+        <div className={styles.heroBannerContent}>
+          <h1 className={styles.title}>Membership Plans</h1>
+          <Button variant="primary" onClick={() => setIsModalOpen(true)}>Create Plan</Button>
+        </div>
       </header>
 
       <div className={styles.grid}>

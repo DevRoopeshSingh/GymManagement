@@ -1,63 +1,116 @@
 .container {
-  padding: var(--spacing-6);
-  max-width: 1000px;
+  padding: 2rem 1.5rem 3rem;
+  max-width: 1040px;
   margin: 0 auto;
 }
 
+.heroBanner {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  min-height: 146px;
+  display: flex;
+  align-items: flex-end;
+  padding: 1.5rem 1.65rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-md);
+}
+
+.heroBanner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--border-rim);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.heroBannerImg {
+  object-fit: cover;
+  object-position: 50% 48%;
+  opacity: var(--banner-media-opacity);
+}
+
+.heroBannerScrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim-banner);
+  z-index: 1;
+}
+
+.heroBannerContent {
+  position: relative;
+  z-index: 2;
+}
+
 .header {
-  margin-bottom: var(--spacing-6);
+  margin-bottom: 1.75rem;
 }
 
 .welcomeText {
-  font-size: 1.875rem;
+  font-size: 1.9rem;
   font-weight: 700;
-  color: var(--text-primary);
+  letter-spacing: -0.03em;
+  color: var(--text-high);
 }
 
 .subText {
-  color: var(--text-secondary);
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.92rem;
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: var(--spacing-6);
+  gap: 1.25rem;
 }
 
 .planCard {
-  background-color: var(--primary);
-  color: white;
-  border: none;
+  background: var(--bg-member-plan);
 }
 
 .planTitle {
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 0.875rem;
+  color: var(--accent-text);
+  font-size: 0.74rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
 }
 
 .planName {
-  font-size: 2rem;
+  font-size: 1.95rem;
   font-weight: 800;
-  margin-top: var(--spacing-2);
+  letter-spacing: -0.03em;
+  color: var(--text-high);
+  margin-top: 0.45rem;
 }
 
 .planDates {
   display: flex;
   justify-content: space-between;
-  margin-top: var(--spacing-6);
-  font-size: 0.875rem;
-  background-color: rgba(0, 0, 0, 0.2);
-  padding: var(--spacing-3);
+  margin-top: 1.4rem;
+  font-size: 0.86rem;
+  background-color: var(--bg-tile);
+  border: 1px solid var(--border-subtle);
+  padding: 0.8rem 0.95rem;
   border-radius: var(--radius-md);
+  color: var(--text-high);
 }
 
 .detailRow {
   display: flex;
   justify-content: space-between;
-  padding: var(--spacing-3) 0;
-  border-bottom: 1px solid var(--border);
+  align-items: center;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .detailRow:last-child {
@@ -65,11 +118,12 @@
 }
 
 .detailLabel {
-  color: var(--text-secondary);
-  font-size: 0.875rem;
+  color: var(--text-muted);
+  font-size: 0.84rem;
 }
 
 .detailValue {
-  color: var(--text-primary);
-  font-weight: 500;
+  color: var(--text-high);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }

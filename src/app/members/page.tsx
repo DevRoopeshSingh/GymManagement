@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import styles from './members.module.css';
@@ -23,11 +24,21 @@ export default function MembersList() {
 
   return (
     <div className={styles.container}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Members</h1>
-        <Link href="/members/new">
-          <Button variant="primary">Add Member</Button>
-        </Link>
+      <header className={styles.heroBanner}>
+        <Image
+          src="/images/coaching-floor.jpg"
+          alt="Trainer and member on the gym floor"
+          fill
+          sizes="(max-width: 1200px) 100vw, 1200px"
+          className={styles.heroBannerImg}
+        />
+        <div className={styles.heroBannerScrim} aria-hidden="true" />
+        <div className={styles.heroBannerContent}>
+          <h1 className={styles.title}>Members</h1>
+          <Link href="/members/new">
+            <Button variant="primary">Add Member</Button>
+          </Link>
+        </div>
       </header>
 
       <div className={styles.controls}>

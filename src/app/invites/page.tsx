@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import Image from 'next/image';
 import { Copy, Check } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -167,8 +168,16 @@ export default function InvitesPage() {
 
   return (
     <div className={styles.container}>
-      <header className={styles.header}>
-        <div>
+      <header className={styles.heroBanner}>
+        <Image
+          src="/images/invite-welcome.jpg"
+          alt="Modern gym entrance hallway"
+          fill
+          sizes="(max-width: 1060px) 100vw, 1060px"
+          className={styles.heroBannerImg}
+        />
+        <div className={styles.heroBannerScrim} aria-hidden="true" />
+        <div className={styles.heroBannerContent}>
           <h1 className={styles.title}>Invites</h1>
           <p className={styles.subText}>
             Create single-use expiring links for trainers or existing member records.

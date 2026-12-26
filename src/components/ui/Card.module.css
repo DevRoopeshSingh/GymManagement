@@ -1,53 +1,62 @@
 .card {
-  background-color: var(--surface);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
+  position: relative;
+  background: var(--bg-card-gradient);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
   overflow: hidden;
-  transition: box-shadow 0.2s ease;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--border-rim);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
 }
 
 .card:hover {
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
 }
 
 .glass {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-@media (prefers-color-scheme: dark) {
-  .glass {
-    background: rgba(31, 41, 55, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-  }
+  background: var(--surface-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .header {
-  padding: var(--spacing-4);
-  border-bottom: 1px solid var(--border);
+  padding: 1.25rem 1.4rem;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .title {
   font-size: 1.125rem;
   font-weight: 600;
-  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  color: var(--text-high);
 }
 
 .description {
   font-size: 0.875rem;
-  color: var(--text-secondary);
-  margin-top: var(--spacing-1);
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+  line-height: 1.45;
 }
 
 .content {
-  padding: var(--spacing-4);
+  padding: 1.25rem 1.4rem;
 }
 
 .footer {
-  padding: var(--spacing-4);
-  background-color: var(--background);
-  border-top: 1px solid var(--border);
+  padding: 1rem 1.4rem;
+  background-color: var(--bg-tile);
+  border-top: 1px solid var(--border-subtle);
 }

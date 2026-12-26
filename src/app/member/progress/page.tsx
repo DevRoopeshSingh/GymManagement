@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -36,8 +37,16 @@ export default function MemberProgress() {
 
   return (
     <div className={styles.container}>
-      <header className={styles.header}>
-        <div>
+      <header className={styles.heroBanner}>
+        <Image
+          src="/images/member-progress.jpg"
+          alt="Smart scale, measuring tape, and kettlebell on dark floor"
+          fill
+          sizes="(max-width: 820px) 100vw, 820px"
+          className={styles.heroBannerImg}
+        />
+        <div className={styles.heroBannerScrim} aria-hidden="true" />
+        <div className={styles.heroBannerContent}>
           <h1 className={styles.title}>Progress Tracking</h1>
           <p className={styles.subText}>Log your weight and see your journey</p>
         </div>

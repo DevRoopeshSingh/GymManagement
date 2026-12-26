@@ -1,69 +1,120 @@
 .container {
-  padding: var(--spacing-6);
-  max-width: 800px;
+  padding: 2rem 1.5rem 3rem;
+  max-width: 820px;
   margin: 0 auto;
+}
+
+.heroBanner {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  min-height: 140px;
+  display: flex;
+  align-items: flex-end;
+  padding: 1.4rem 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-md);
+}
+
+.heroBanner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--border-rim);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.heroBannerImg {
+  object-fit: cover;
+  object-position: 65% 58%;
+  opacity: var(--banner-media-opacity);
+}
+
+.heroBannerScrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim-banner);
+  z-index: 1;
+}
+
+.heroBannerContent {
+  position: relative;
+  z-index: 2;
 }
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--spacing-6);
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
 }
 
 .title {
-  font-size: 1.875rem;
+  font-size: 1.9rem;
   font-weight: 700;
-  color: var(--text-primary);
+  letter-spacing: -0.03em;
+  color: var(--text-high);
 }
 
 .subText {
-  color: var(--text-secondary);
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.92rem;
 }
 
 .card {
-  margin-bottom: var(--spacing-6);
+  margin-bottom: 1.5rem;
 }
 
 .logGrid {
   display: grid;
   grid-template-columns: 1fr 2fr;
-  gap: var(--spacing-4);
+  gap: 1rem;
   align-items: start;
 }
 
 .historyList {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-3);
-  margin-top: var(--spacing-4);
+  gap: 0.65rem;
 }
 
 .historyItem {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--spacing-3);
-  background-color: var(--background);
-  border: 1px solid var(--border);
+  padding: 0.85rem 1rem;
+  background-color: var(--surface-field);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
 }
 
 .historyDate {
-  font-size: 0.875rem;
-  color: var(--text-secondary);
+  font-size: 0.86rem;
+  color: var(--text-muted);
 }
 
 .historyWeight {
-  font-weight: 600;
-  font-size: 1.125rem;
-  color: var(--primary);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
 }
 
 .actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: var(--spacing-4);
+  margin-top: 1rem;
 }
 
 @media (max-width: 640px) {

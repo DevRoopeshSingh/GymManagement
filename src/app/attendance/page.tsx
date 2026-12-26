@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import styles from './attendance.module.css';
@@ -28,9 +29,19 @@ export default function Attendance() {
 
   return (
     <div className={styles.container}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Mark Attendance</h1>
-        <p className={styles.subText}>{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}</p>
+      <header className={styles.heroBanner}>
+        <Image
+          src="/images/gym-reception.jpg"
+          alt="Gym check-in reception desk"
+          fill
+          sizes="(max-width: 860px) 100vw, 860px"
+          className={styles.heroBannerImg}
+        />
+        <div className={styles.heroBannerScrim} aria-hidden="true" />
+        <div className={styles.heroBannerContent}>
+          <h1 className={styles.title}>Mark Attendance</h1>
+          <p className={styles.subText}>{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}</p>
+        </div>
       </header>
 
       <div className={styles.card}>
