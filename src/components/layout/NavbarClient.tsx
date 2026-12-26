@@ -49,6 +49,7 @@ export function NavbarClient({ user }: NavbarClientProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
+  const isLoginPage = pathname === '/login';
   const navLinks = user ? LINKS_BY_ROLE[user.role] : [];
   const logoHref = user ? getRoleHomePath(user.role) : '/';
 
@@ -66,9 +67,11 @@ export function NavbarClient({ user }: NavbarClientProps) {
 
   return (
     <>
-      <nav className={styles.navbar}>
+      <nav className={`${styles.navbar} ${isLoginPage ? styles.navbarObsidian : ''}`}>
         <Link href={logoHref} className={styles.logo} onClick={() => setMobileOpen(false)}>
-          <Dumbbell size={24} />
+          <span className={styles.logoMark}>
+            <Dumbbell size={isLoginPage ? 18 : 22} />
+          </span>
           <span>FitGym</span>
         </Link>
 
@@ -103,11 +106,13 @@ export function NavbarClient({ user }: NavbarClientProps) {
             </>
           ) : (
             <>
-              <Link href="/login">
-                <Button variant="ghost">Log in</Button>
-              </Link>
-              <Link href="/signup">
-                <Button variant="primary">Register Gym</Button>
+              {!isLoginPage && (
+                <Link href="/login" className={`${styles.navBtn} ${styles.navBtnGhost}`}>
+                  Log in
+                </Link>
+              )}
+              <Link href="/signup" className={`${styles.navBtn} ${styles.navBtnPrimary}`}>
+                Register Gym
               </Link>
             </>
           )}
@@ -125,7 +130,7 @@ export function NavbarClient({ user }: NavbarClientProps) {
       </nav>
 
       {mobileOpen && (
-        <div className={styles.mobileMenu}>
+        <div className={`${styles.mobileMenu} ${isLoginPage ? styles.mobileMenuObsidian : ''}`}>
           {navLinks.length > 0 && (
             <div className={styles.mobileLinks}>
               {navLinks.map((item) => {
@@ -157,11 +162,21 @@ export function NavbarClient({ user }: NavbarClientProps) {
               </>
             ) : (
               <>
-                <Link href="/login" onClick={() => setMobileOpen(false)}>
-                  <Button variant="ghost">Log in</Button>
-                </Link>
-                <Link href="/signup" onClick={() => setMobileOpen(false)}>
-                  <Button variant="primary">Register Gym</Button>
+                {!isLoginPage && (
+                  <Link
+                    href="/login"
+                    className={`${styles.navBtn} ${styles.navBtnGhost}`}
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Log in
+                  </Link>
+                )}
+                <Link
+                  href="/signup"
+                  className={`${styles.navBtn} ${styles.navBtnPrimary}`}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Register Gym
                 </Link>
               </>
             )}

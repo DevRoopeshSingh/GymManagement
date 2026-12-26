@@ -12,14 +12,42 @@
   gap: var(--spacing-4);
 }
 
+.navbarObsidian {
+  background-color: rgba(8, 10, 9, 0.82);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: none;
+}
+
 .logo {
   font-size: 1.25rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--primary);
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
   flex-shrink: 0;
+}
+
+.navbarObsidian .logo {
+  color: #f4f7f2;
+}
+
+.logoMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.navbarObsidian .logoMark {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background: rgba(182, 255, 46, 0.14);
+  border: 1px solid rgba(182, 255, 46, 0.28);
+  color: #b6ff2e;
 }
 
 .links {
@@ -48,6 +76,56 @@
   flex-shrink: 0;
 }
 
+.navBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.5rem 0.95rem;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.navBtn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary);
+}
+
+.navBtnGhost {
+  color: var(--text-primary);
+  background: transparent;
+}
+
+.navBtnGhost:hover {
+  background-color: var(--background);
+}
+
+.navBtnPrimary {
+  background-color: var(--primary);
+  color: #ffffff;
+}
+
+.navBtnPrimary:hover {
+  background-color: var(--primary-hover);
+}
+
+.navbarObsidian .navBtnPrimary {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f4f7f2;
+}
+
+.navbarObsidian .navBtnPrimary:hover {
+  background: rgba(182, 255, 46, 0.14);
+  border-color: rgba(182, 255, 46, 0.42);
+  color: #b6ff2e;
+}
+
+.navbarObsidian .navBtnPrimary:focus-visible {
+  box-shadow: 0 0 0 2px #080a09, 0 0 0 4px #b6ff2e;
+}
+
 .roleBadge {
   font-size: 0.72rem;
   font-weight: 600;
@@ -71,6 +149,10 @@
   color: var(--text-primary);
   padding: var(--spacing-1);
   border-radius: var(--radius-md);
+}
+
+.navbarObsidian .mobileToggle {
+  color: #f4f7f2;
 }
 
 .mobileMenu {
@@ -104,6 +186,13 @@
     z-index: 49;
   }
 
+  .mobileMenuObsidian {
+    background-color: rgba(12, 16, 14, 0.96);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
   .mobileLinks {
     display: flex;
     flex-direction: column;
@@ -128,5 +217,10 @@
     padding-top: var(--spacing-3);
     border-top: 1px solid var(--border);
     gap: var(--spacing-3);
+  }
+
+  .mobileMenuObsidian .mobileFooter {
+    border-top-color: rgba(255, 255, 255, 0.08);
+    padding-top: var(--spacing-2);
   }
 }
