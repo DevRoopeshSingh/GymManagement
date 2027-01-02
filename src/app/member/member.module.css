@@ -1,5 +1,5 @@
 .container {
-  padding: 2rem 1.5rem 3rem;
+  padding: 1.5rem 1.5rem var(--page-bottom-clearance);
   max-width: 1040px;
   margin: 0 auto;
 }
@@ -8,11 +8,11 @@
   position: relative;
   border-radius: var(--radius-xl);
   overflow: hidden;
-  min-height: 146px;
+  min-height: var(--banner-min-height);
   display: flex;
-  align-items: flex-end;
-  padding: 1.5rem 1.65rem;
-  margin-bottom: 1.75rem;
+  align-items: center;
+  padding: 1.2rem 1.5rem;
+  margin-bottom: 1.25rem;
   box-shadow: var(--shadow-md);
 }
 
@@ -126,4 +126,14 @@
   color: var(--text-high);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  .container {
+    padding: 1.15rem 1rem var(--page-bottom-clearance);
+  }
+
+  .heroBannerScrim {
+    background: var(--scrim-banner-mobile);
+  }
 }

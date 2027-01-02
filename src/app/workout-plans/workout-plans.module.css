@@ -1,5 +1,5 @@
 .container {
-  padding: 2rem 1.5rem 3rem;
+  padding: 1.5rem 1.5rem var(--page-bottom-clearance);
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -8,11 +8,11 @@
   position: relative;
   border-radius: var(--radius-xl);
   overflow: hidden;
-  min-height: 128px;
+  min-height: var(--banner-min-height);
   display: flex;
-  align-items: flex-end;
-  padding: 1.35rem 1.5rem;
-  margin-bottom: 1.5rem;
+  align-items: center;
+  padding: 1.2rem 1.5rem;
+  margin-bottom: 1.25rem;
   box-shadow: var(--shadow-md);
 }
 
@@ -65,17 +65,131 @@
   margin-bottom: 1.5rem;
 }
 
+.heroMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.heroSubText {
+  margin-top: 0.25rem;
+  font-size: 0.88rem;
+  color: var(--text-body);
+}
+
 .title {
-  font-size: 1.9rem;
+  font-size: 1.75rem;
   font-weight: 700;
   letter-spacing: -0.03em;
   color: var(--text-high);
 }
 
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.searchWrap {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 380px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-placeholder);
+  pointer-events: none;
+}
+
+.searchInput {
+  padding-left: 2.35rem;
+  height: 2.45rem;
+}
+
+.filterPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.filterPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background-color: var(--bg-tile);
+  border: 1px solid var(--border-color);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.filterPill:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background-color: var(--bg-hover);
+}
+
+.filterPill:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.filterPillActive {
+  color: var(--accent-text);
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+  font-weight: 600;
+}
+
+.filterCount {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.15rem;
+}
+
+.planCard {
+  display: flex;
+  flex-direction: column;
+}
+
+.cardHeader {
+  padding: 1.05rem 1.25rem;
+}
+
+.cardMetaRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+.cardContent {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1.05rem 1.25rem 1.15rem;
+}
+
+.clearBtn {
+  margin-top: 0.85rem;
 }
 
 .badge {
@@ -109,6 +223,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+  margin-bottom: 1.1rem;
 }
 
 .dayItem {
@@ -133,12 +248,31 @@
 
 .cardFooter {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
   flex-wrap: wrap;
   gap: 0.55rem;
-  margin-top: 1.25rem;
+  margin-top: auto;
   padding-top: 0.95rem;
   border-top: 1px solid var(--border-subtle);
+}
+
+.cardSecondaryActions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.assignBtn {
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.assignBtn:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  background-color: var(--bg-hover-strong);
+  color: var(--text-primary);
 }
 
 .errorBanner {
@@ -180,6 +314,16 @@
 }
 
 /* Modal Styles */
+@keyframes modalOverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalPanelIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 .modalOverlay {
   position: fixed;
   inset: 0;
@@ -191,6 +335,7 @@
   align-items: center;
   z-index: 100;
   padding: 1rem;
+  animation: modalOverlayIn 160ms ease-out;
 }
 
 .modalContent {
@@ -202,6 +347,7 @@
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: var(--shadow-lg);
+  animation: modalPanelIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .modalContent::before {
@@ -329,4 +475,38 @@
 .confirmName {
   color: var(--text-high);
   font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .container {
+    padding: 1.15rem 1rem var(--page-bottom-clearance);
+  }
+
+  .heroBannerScrim {
+    background: var(--scrim-banner-mobile);
+  }
+
+  .searchWrap {
+    max-width: none;
+    width: 100%;
+  }
+
+  .cardFooter {
+    justify-content: space-between;
+  }
+
+  .assignBtn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filterPill {
+    transition: none;
+  }
+
+  .modalOverlay,
+  .modalContent {
+    animation: none;
+  }
 }

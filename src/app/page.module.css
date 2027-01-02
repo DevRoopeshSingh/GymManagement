@@ -1,7 +1,7 @@
 .main {
   position: relative;
   min-height: calc(100vh - 59px);
-  padding: 2.25rem 1.25rem 3rem;
+  padding: 2rem 1.25rem var(--page-bottom-clearance);
   overflow-x: clip;
   display: flex;
   flex-direction: column;
@@ -491,7 +491,7 @@
 /* Desktop split hero so hero + proof + 3 cards fit above the fold */
 @media (min-width: 1024px) {
   .main {
-    padding: 2rem 2rem 2.5rem;
+    padding: 2rem 2rem var(--page-bottom-clearance);
   }
 
   .hero {
@@ -526,7 +526,7 @@
 
 @media (max-width: 767px) {
   .main {
-    padding: 2rem 1rem 2.5rem;
+    padding: 1.75rem 1rem var(--page-bottom-clearance);
     justify-content: flex-start;
   }
 

@@ -1,7 +1,10 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
+import { CheckCircle2, Clock3, Search, Users } from 'lucide-react';
+import { Avatar } from '@/components/ui/Avatar';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { IST_TIMEZONE } from '@/utils/dates';
@@ -34,6 +37,7 @@ export default function Attendance() {
   const [istDate, setIstDate] = useState('');
   const [canMark, setCanMark] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'present' | 'pending'>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [pendingIds, setPendingIds] = useState<Record<string, boolean>>({});
@@ -93,11 +97,24 @@ export default function Attendance() {
     };
   }, []);
 
-  const filteredMembers = members.filter(
-    (m) =>
-      m.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      m.phone.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const counts = useMemo(() => {
+    const present = members.filter((m) => m.isPresent).length;
+    return { total: members.length, present, pending: members.length - present };
+  }, [members]);
+
+  const filteredMembers = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return members.filter((m) => {
+      if (statusFilter === 'present' && !m.isPresent) return false;
+      if (statusFilter === 'pending' && m.isPresent) return false;
+      if (!q) return true;
+      return (
+        m.name.toLowerCase().includes(q) ||
+        m.phone.toLowerCase().includes(q) ||
+        m.planName.toLowerCase().includes(q)
+      );
+    });
+  }, [members, searchTerm, statusFilter]);
 
   const toggleAttendance = async (member: AttendanceMember) => {
     if (!canMark || pendingIds[member.id]) return;
@@ -164,6 +181,44 @@ export default function Attendance() {
         </div>
       </header>
 
+      <div className={styles.kpiStrip} role="group" aria-label="Attendance summary filters">
+        {(
+          [
+            { key: 'all', label: 'Total Members', value: counts.total, tone: 'accent', Icon: Users },
+            { key: 'present', label: 'Checked In', value: counts.present, tone: 'success', Icon: CheckCircle2 },
+            { key: 'pending', label: 'Pending', value: counts.pending, tone: 'warning', Icon: Clock3 },
+          ] as const
+        ).map(({ key, label, value, tone, Icon }) => {
+          const active = statusFilter === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={active}
+              className={`${styles.kpiChip} ${active ? styles.kpiChipActive : ''}`}
+              onClick={() => setStatusFilter((prev) => (prev === key && key !== 'all' ? 'all' : key))}
+            >
+              <span
+                className={`${styles.kpiIcon} ${
+                  tone === 'success'
+                    ? styles.kpiIconSuccess
+                    : tone === 'warning'
+                      ? styles.kpiIconWarning
+                      : styles.kpiIconAccent
+                }`}
+                aria-hidden="true"
+              >
+                <Icon size={16} />
+              </span>
+              <span className={styles.kpiText}>
+                <span className={styles.kpiLabel}>{label}</span>
+                <span className={styles.kpiValue}>{loading ? '—' : value}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
       <div className={styles.card}>
         {error && (
           <div
@@ -191,11 +246,13 @@ export default function Attendance() {
 
         <div className={styles.searchSection}>
           <div className={styles.searchInput}>
+            <Search size={15} className={styles.searchIcon} aria-hidden="true" />
             <Input
-              placeholder="Search member by name..."
+              placeholder="Search member by name, phone, or plan..."
               aria-label="Search members"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
+              className={styles.searchField}
             />
           </div>
         </div>
@@ -215,8 +272,16 @@ export default function Attendance() {
                   data-member-id={member.id}
                 >
                   <div className={styles.memberInfo}>
-                    <span className={styles.memberName}>{member.name}</span>
-                    <span className={styles.memberPlan}>{member.planName}</span>
+                    <Avatar name={member.name} size="sm" />
+                    <div className={styles.memberText}>
+                      <div className={styles.memberNameRow}>
+                        <span className={styles.memberName}>{member.name}</span>
+                        <Badge tone={member.isPresent ? 'success' : 'warning'} dot>
+                          {member.isPresent ? 'Checked in' : 'Pending'}
+                        </Badge>
+                      </div>
+                      <span className={styles.memberPlan}>{member.planName}</span>
+                    </div>
                   </div>
 
                   <div>

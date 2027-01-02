@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { X } from 'lucide-react';
+import { Search, UserPlus, UtensilsCrossed, X } from 'lucide-react';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -72,6 +73,8 @@ export default function DietPlansList() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [notice, setNotice] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [goalFilter, setGoalFilter] = useState<'all' | 'weight_loss' | 'muscle_gain' | 'maintenance'>('all');
 
   // Create / Edit modal state
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -314,6 +317,31 @@ export default function DietPlansList() {
     }
   };
 
+  const filteredPlans = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return plans.filter((plan) => {
+      if (goalFilter !== 'all' && plan.goal !== goalFilter) return false;
+      if (!q) return true;
+      const inName = plan.name.toLowerCase().includes(q);
+      const inMeals = (plan.meals_json ?? []).some(
+        (m) =>
+          m.meal.toLowerCase().includes(q) ||
+          formatItems(m.items).toLowerCase().includes(q)
+      );
+      return inName || inMeals;
+    });
+  }, [plans, searchTerm, goalFilter]);
+
+  const goalCounts = useMemo(
+    () => ({
+      all: plans.length,
+      weight_loss: plans.filter((p) => p.goal === 'weight_loss').length,
+      muscle_gain: plans.filter((p) => p.goal === 'muscle_gain').length,
+      maintenance: plans.filter((p) => p.goal === 'maintenance').length,
+    }),
+    [plans]
+  );
+
   return (
     <div className={styles.container}>
       <header className={styles.heroBanner}>
@@ -326,12 +354,58 @@ export default function DietPlansList() {
         />
         <div className={styles.heroBannerScrim} aria-hidden="true" />
         <div className={styles.heroBannerContent}>
-          <h1 className={styles.title}>Diet Templates</h1>
+          <div>
+            <div className={styles.heroMeta}>
+              <h1 className={styles.title}>Diet Templates</h1>
+              <Badge tone="info">{loading ? '—' : `${plans.length} total`}</Badge>
+            </div>
+            <p className={styles.heroSubText}>
+              Structured meal plans and macro targets for your roster.
+            </p>
+          </div>
           <Button type="button" variant="primary" onClick={openCreateModal}>
             Create Diet Plan
           </Button>
         </div>
       </header>
+
+      <div className={styles.toolbar}>
+        <div className={styles.searchWrap}>
+          <Search size={15} className={styles.searchIcon} aria-hidden="true" />
+          <Input
+            placeholder="Search templates or foods..."
+            aria-label="Search diet templates"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className={styles.searchInput}
+          />
+        </div>
+
+        <div className={styles.filterPills} role="group" aria-label="Filter by goal">
+          {(
+            [
+              { key: 'all', label: 'All' },
+              { key: 'weight_loss', label: 'Weight Loss' },
+              { key: 'muscle_gain', label: 'Muscle Gain' },
+              { key: 'maintenance', label: 'Maintenance' },
+            ] as const
+          ).map(({ key, label }) => {
+            const active = goalFilter === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={active}
+                className={`${styles.filterPill} ${active ? styles.filterPillActive : ''}`}
+                onClick={() => setGoalFilter(key)}
+              >
+                <span>{label}</span>
+                <span className={styles.filterCount}>{goalCounts[key]}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {loadError && (
         <div className={styles.errorBanner} role="alert">
@@ -362,25 +436,49 @@ export default function DietPlansList() {
         <div className={styles.emptyState}>
           No diet templates yet. Create your first diet plan to get started.
         </div>
+      ) : filteredPlans.length === 0 ? (
+        <div className={styles.emptyState}>
+          <p>No diet templates match your current filter.</p>
+          <Button
+            type="button"
+            variant="secondary"
+            className={styles.clearBtn}
+            onClick={() => {
+              setSearchTerm('');
+              setGoalFilter('all');
+            }}
+          >
+            Clear Filters
+          </Button>
+        </div>
       ) : (
         <div className={styles.grid}>
-          {plans.map((plan) => (
-            <Card key={plan.id} data-diet-plan-id={plan.id}>
-              <CardHeader>
+          {filteredPlans.map((plan) => (
+            <Card key={plan.id} className={styles.planCard} data-diet-plan-id={plan.id}>
+              <CardHeader className={styles.cardHeader}>
                 <CardTitle>{plan.name}</CardTitle>
-                <span
-                  className={`${styles.badge} ${
-                    plan.goal === 'weight_loss'
-                      ? styles.badgeWeightLoss
-                      : plan.goal === 'muscle_gain'
-                        ? styles.badgeMuscleGain
-                        : styles.badgeMaintenance
-                  }`}
-                >
-                  {plan.goal.replace('_', ' ').toUpperCase()}
-                </span>
+                <div className={styles.cardMetaRow}>
+                  <Badge
+                    tone={
+                      plan.goal === 'weight_loss'
+                        ? 'success'
+                        : plan.goal === 'muscle_gain'
+                          ? 'warning'
+                          : 'accent'
+                    }
+                  >
+                    {plan.goal.replace('_', ' ').toUpperCase()}
+                  </Badge>
+                  <Badge tone="neutral">
+                    <UtensilsCrossed size={12} aria-hidden="true" />
+                    <span>
+                      {(plan.meals_json ?? []).length}{' '}
+                      {(plan.meals_json ?? []).length === 1 ? 'meal' : 'meals'}
+                    </span>
+                  </Badge>
+                </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className={styles.cardContent}>
                 {plan.macros_json && (
                   <div className={styles.macros}>
                     <span>{plan.macros_json.calories} kcal</span>
@@ -400,23 +498,31 @@ export default function DietPlansList() {
                 </div>
 
                 <div className={styles.cardFooter}>
-                  <Button type="button" variant="ghost" onClick={() => openEditModal(plan)}>
-                    Edit
-                  </Button>
-                  {plan.canDelete && (
-                    <Button
-                      type="button"
-                      variant="danger"
-                      onClick={() => {
-                        setDeleteError('');
-                        setDeletingPlan(plan);
-                      }}
-                    >
-                      Delete
+                  <div className={styles.cardSecondaryActions}>
+                    <Button type="button" variant="ghost" onClick={() => openEditModal(plan)}>
+                      Edit
                     </Button>
-                  )}
-                  <Button type="button" variant="secondary" onClick={() => openAssignModal(plan)}>
-                    Assign to Member
+                    {plan.canDelete && (
+                      <Button
+                        type="button"
+                        variant="danger"
+                        onClick={() => {
+                          setDeleteError('');
+                          setDeletingPlan(plan);
+                        }}
+                      >
+                        Delete
+                      </Button>
+                    )}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className={styles.assignBtn}
+                    onClick={() => openAssignModal(plan)}
+                  >
+                    <UserPlus size={14} aria-hidden="true" />
+                    <span>Assign to Member</span>
                   </Button>
                 </div>
               </CardContent>

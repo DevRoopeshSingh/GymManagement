@@ -1,5 +1,5 @@
 .container {
-  padding: 2rem 1.5rem 3rem;
+  padding: 1.5rem 1.5rem var(--page-bottom-clearance);
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -8,11 +8,11 @@
   position: relative;
   border-radius: var(--radius-xl);
   overflow: hidden;
-  min-height: 124px;
+  min-height: var(--banner-min-height);
   display: flex;
-  align-items: flex-end;
-  padding: 1.35rem 1.5rem;
-  margin-bottom: 1.5rem;
+  align-items: center;
+  padding: 1.2rem 1.5rem;
+  margin-bottom: 1.25rem;
   box-shadow: var(--shadow-md);
 }
 
@@ -65,8 +65,15 @@
   margin-bottom: 1.5rem;
 }
 
+.heroMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
 .title {
-  font-size: 1.9rem;
+  font-size: 1.75rem;
   font-weight: 700;
   letter-spacing: -0.03em;
   color: var(--text-high);
@@ -74,13 +81,75 @@
 
 .controls {
   display: flex;
-  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
   margin-bottom: 1.25rem;
 }
 
 .search {
-  flex: 1;
-  max-width: 420px;
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 380px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-placeholder);
+  pointer-events: none;
+}
+
+.searchInput {
+  padding-left: 2.35rem;
+  height: 2.45rem;
+}
+
+.filterPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.filterPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background-color: var(--bg-tile);
+  border: 1px solid var(--border-color);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.filterPill:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background-color: var(--bg-hover);
+}
+
+.filterPill:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.filterPillActive {
+  color: var(--accent-text);
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+  font-weight: 600;
+}
+
+.filterCount {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
 }
 
 .tableContainer {
@@ -166,4 +235,37 @@
 
 .actionBtn:hover {
   text-decoration: underline;
+}
+
+.memberCell {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.memberName {
+  font-weight: 500;
+  color: var(--text-high);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filterPill {
+    transition: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .container {
+    padding: 1.15rem 1rem var(--page-bottom-clearance);
+  }
+
+  .heroBannerScrim {
+    background: var(--scrim-banner-mobile);
+  }
+
+  .search {
+    max-width: none;
+    width: 100%;
+  }
 }

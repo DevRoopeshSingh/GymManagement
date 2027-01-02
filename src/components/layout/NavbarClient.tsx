@@ -12,11 +12,12 @@ import styles from './Navbar.module.css';
 interface NavLink {
   href: string;
   label: string;
+  exact?: boolean;
 }
 
 const LINKS_BY_ROLE: Record<UserRole, NavLink[]> = {
   owner: [
-    { href: '/dashboard', label: 'Dashboard' },
+    { href: '/dashboard', label: 'Dashboard', exact: true },
     { href: '/members', label: 'Members' },
     { href: '/plans', label: 'Plans' },
     { href: '/attendance', label: 'Attendance' },
@@ -25,17 +26,22 @@ const LINKS_BY_ROLE: Record<UserRole, NavLink[]> = {
     { href: '/invites', label: 'Invites' },
   ],
   trainer: [
-    { href: '/trainer', label: 'Dashboard' },
+    { href: '/trainer', label: 'Dashboard', exact: true },
     { href: '/workout-plans', label: 'Workouts' },
     { href: '/diet-plans', label: 'Diets' },
   ],
   member: [
-    { href: '/member', label: 'Dashboard' },
+    { href: '/member', label: 'Dashboard', exact: true },
     { href: '/member/workouts', label: 'Workouts' },
     { href: '/member/diet', label: 'Diet' },
     { href: '/member/progress', label: 'Progress' },
   ],
 };
+
+function isNavItemActive(pathname: string, item: NavLink): boolean {
+  if (item.exact) return pathname === item.href;
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+}
 
 interface NavbarClientProps {
   user: {
@@ -80,11 +86,12 @@ export function NavbarClient({ user }: NavbarClientProps) {
         {navLinks.length > 0 && (
           <div className={styles.links}>
             {navLinks.map((item) => {
-              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const active = isNavItemActive(pathname, item);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? 'page' : undefined}
                   className={`${styles.link} ${active ? styles.linkActive : ''}`}
                 >
                   {item.label}
@@ -98,10 +105,19 @@ export function NavbarClient({ user }: NavbarClientProps) {
           <ThemeToggle />
           {user ? (
             <>
-              <span className={styles.roleBadge}>{user.role}</span>
-              <span className={styles.userName}>{user.name}</span>
-              <Button variant="ghost" onClick={handleLogout} disabled={loggingOut}>
-                <LogOut size={16} />
+              <span className={styles.actionDivider} aria-hidden="true" />
+              <div className={styles.userGroup}>
+                <span className={styles.roleBadge}>{user.role}</span>
+                <span className={styles.userName}>{user.name}</span>
+              </div>
+              <span className={styles.actionDivider} aria-hidden="true" />
+              <Button
+                variant="ghost"
+                className={styles.logoutBtn}
+                onClick={handleLogout}
+                disabled={loggingOut}
+              >
+                <LogOut size={15} />
                 <span>{loggingOut ? 'Signing out...' : 'Log out'}</span>
               </Button>
             </>
@@ -137,11 +153,12 @@ export function NavbarClient({ user }: NavbarClientProps) {
           {navLinks.length > 0 && (
             <div className={styles.mobileLinks}>
               {navLinks.map((item) => {
-                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                const active = isNavItemActive(pathname, item);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={active ? 'page' : undefined}
                     className={`${styles.mobileLink} ${active ? styles.mobileLinkActive : ''}`}
                     onClick={() => setMobileOpen(false)}
                   >
@@ -153,14 +170,25 @@ export function NavbarClient({ user }: NavbarClientProps) {
           )}
 
           <div className={styles.mobileFooter}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <div className={styles.mobileIdentity}>
               <ThemeToggle />
-              {user && <span className={styles.roleBadge}>{user.role}</span>}
-              {user && <span className={styles.userName}>{user.name}</span>}
+              {user && (
+                <>
+                  <span className={styles.actionDivider} aria-hidden="true" />
+                  <span className={styles.roleBadge}>{user.role}</span>
+                  <span className={styles.mobileUserName}>{user.name}</span>
+                </>
+              )}
             </div>
             {user ? (
-              <Button variant="ghost" onClick={handleLogout} disabled={loggingOut}>
-                {loggingOut ? 'Signing out...' : 'Log out'}
+              <Button
+                variant="secondary"
+                className={styles.mobileLogoutBtn}
+                onClick={handleLogout}
+                disabled={loggingOut}
+              >
+                <LogOut size={14} />
+                <span>{loggingOut ? 'Signing out...' : 'Log out'}</span>
               </Button>
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>

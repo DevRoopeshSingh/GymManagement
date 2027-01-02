@@ -1,8 +1,11 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { Search } from 'lucide-react';
+import { Avatar } from '@/components/ui/Avatar';
+import { Badge } from '@/components/ui/Badge';
 import { getButtonClasses } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { formatDisplayDate } from '@/utils/dates';
@@ -11,6 +14,7 @@ import styles from './members.module.css';
 interface MemberRow {
   id: string;
   name: string;
+  avatarUrl?: string | null;
   phone: string;
   email: string | null;
   planName: string;
@@ -21,6 +25,7 @@ interface MemberRow {
 export default function MembersList() {
   const [allMembers, setAllMembers] = useState<MemberRow[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -48,11 +53,24 @@ export default function MembersList() {
     };
   }, []);
 
-  const members = allMembers.filter(
-    (m) =>
-      m.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      m.phone.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const counts = useMemo(() => {
+    const active = allMembers.filter((m) => m.status === 'active').length;
+    return { all: allMembers.length, active, inactive: allMembers.length - active };
+  }, [allMembers]);
+
+  const members = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return allMembers.filter((m) => {
+      if (statusFilter === 'active' && m.status !== 'active') return false;
+      if (statusFilter === 'inactive' && m.status === 'active') return false;
+      if (!q) return true;
+      return (
+        m.name.toLowerCase().includes(q) ||
+        m.phone.toLowerCase().includes(q) ||
+        m.planName.toLowerCase().includes(q)
+      );
+    });
+  }, [allMembers, searchTerm, statusFilter]);
 
   return (
     <div className={styles.container}>
@@ -66,7 +84,10 @@ export default function MembersList() {
         />
         <div className={styles.heroBannerScrim} aria-hidden="true" />
         <div className={styles.heroBannerContent}>
-          <h1 className={styles.title}>Members</h1>
+          <div className={styles.heroMeta}>
+            <h1 className={styles.title}>Members</h1>
+            <Badge tone="accent">{loading ? '—' : `${allMembers.length} total`}</Badge>
+          </div>
           <Link href="/members/new" className={getButtonClasses({ variant: 'primary' })}>
             Add Member
           </Link>
@@ -75,12 +96,37 @@ export default function MembersList() {
 
       <div className={styles.controls}>
         <div className={styles.search}>
+          <Search size={15} className={styles.searchIcon} aria-hidden="true" />
           <Input
-            placeholder="Search by name or phone..."
+            placeholder="Search by name, phone, or plan..."
             aria-label="Search members"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
+            className={styles.searchInput}
           />
+        </div>
+        <div className={styles.filterPills} role="group" aria-label="Filter members by status">
+          {(
+            [
+              { key: 'all', label: 'All' },
+              { key: 'active', label: 'Active' },
+              { key: 'inactive', label: 'Inactive' },
+            ] as const
+          ).map(({ key, label }) => {
+            const active = statusFilter === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={active}
+                className={`${styles.filterPill} ${active ? styles.filterPillActive : ''}`}
+                onClick={() => setStatusFilter(key)}
+              >
+                <span>{label}</span>
+                <span className={styles.filterCount}>{counts[key]}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -123,17 +169,18 @@ export default function MembersList() {
             ) : (
               members.map((member) => (
                 <tr key={member.id} className={styles.tr}>
-                  <td className={styles.td}>{member.name}</td>
+                  <td className={styles.td}>
+                    <div className={styles.memberCell}>
+                      <Avatar name={member.name} src={member.avatarUrl} size="sm" />
+                      <span className={styles.memberName}>{member.name}</span>
+                    </div>
+                  </td>
                   <td className={styles.td}>{member.phone}</td>
                   <td className={styles.td}>{member.planName}</td>
                   <td className={styles.td}>
-                    <span
-                      className={`${styles.badge} ${
-                        member.status === 'active' ? styles.badgeActive : styles.badgeExpired
-                      }`}
-                    >
+                    <Badge tone={member.status === 'active' ? 'success' : 'danger'} dot>
                       {member.status.charAt(0).toUpperCase() + member.status.slice(1)}
-                    </span>
+                    </Badge>
                   </td>
                   <td className={styles.td}>{formatDisplayDate(member.joinedAt)}</td>
                   <td className={styles.td}>

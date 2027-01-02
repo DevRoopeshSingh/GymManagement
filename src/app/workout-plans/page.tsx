@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { X } from 'lucide-react';
+import { CalendarDays, Search, UserPlus, X } from 'lucide-react';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -64,6 +65,8 @@ export default function WorkoutPlansList() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [notice, setNotice] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [levelFilter, setLevelFilter] = useState<'all' | 'beginner' | 'intermediate' | 'advanced'>('all');
 
   // Create / Edit modal state
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -278,6 +281,31 @@ export default function WorkoutPlansList() {
     }
   };
 
+  const filteredPlans = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return plans.filter((plan) => {
+      if (levelFilter !== 'all' && plan.level !== levelFilter) return false;
+      if (!q) return true;
+      const inName = plan.name.toLowerCase().includes(q);
+      const inDays = (plan.days_json ?? []).some(
+        (d) =>
+          d.day.toLowerCase().includes(q) ||
+          formatExercises(d.exercises).toLowerCase().includes(q)
+      );
+      return inName || inDays;
+    });
+  }, [plans, searchTerm, levelFilter]);
+
+  const levelCounts = useMemo(
+    () => ({
+      all: plans.length,
+      beginner: plans.filter((p) => p.level === 'beginner').length,
+      intermediate: plans.filter((p) => p.level === 'intermediate').length,
+      advanced: plans.filter((p) => p.level === 'advanced').length,
+    }),
+    [plans]
+  );
+
   return (
     <div className={styles.container}>
       <header className={styles.heroBanner}>
@@ -290,12 +318,52 @@ export default function WorkoutPlansList() {
         />
         <div className={styles.heroBannerScrim} aria-hidden="true" />
         <div className={styles.heroBannerContent}>
-          <h1 className={styles.title}>Workout Templates</h1>
+          <div>
+            <div className={styles.heroMeta}>
+              <h1 className={styles.title}>Workout Templates</h1>
+              <Badge tone="accent">{loading ? '—' : `${plans.length} total`}</Badge>
+            </div>
+            <p className={styles.heroSubText}>
+              Reusable training splits ready to assign to members.
+            </p>
+          </div>
           <Button type="button" variant="primary" onClick={openCreateModal}>
             Create Workout Plan
           </Button>
         </div>
       </header>
+
+      <div className={styles.toolbar}>
+        <div className={styles.searchWrap}>
+          <Search size={15} className={styles.searchIcon} aria-hidden="true" />
+          <Input
+            placeholder="Search templates or exercises..."
+            aria-label="Search workout templates"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className={styles.searchInput}
+          />
+        </div>
+
+        <div className={styles.filterPills} role="group" aria-label="Filter by difficulty">
+          {(['all', 'beginner', 'intermediate', 'advanced'] as const).map((key) => {
+            const active = levelFilter === key;
+            const label = key === 'all' ? 'All' : key.charAt(0).toUpperCase() + key.slice(1);
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={active}
+                className={`${styles.filterPill} ${active ? styles.filterPillActive : ''}`}
+                onClick={() => setLevelFilter(key)}
+              >
+                <span>{label}</span>
+                <span className={styles.filterCount}>{levelCounts[key]}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {loadError && (
         <div className={styles.errorBanner} role="alert">
@@ -326,25 +394,49 @@ export default function WorkoutPlansList() {
         <div className={styles.emptyState}>
           No workout templates yet. Create your first workout plan to get started.
         </div>
+      ) : filteredPlans.length === 0 ? (
+        <div className={styles.emptyState}>
+          <p>No workout templates match your current filter.</p>
+          <Button
+            type="button"
+            variant="secondary"
+            className={styles.clearBtn}
+            onClick={() => {
+              setSearchTerm('');
+              setLevelFilter('all');
+            }}
+          >
+            Clear Filters
+          </Button>
+        </div>
       ) : (
         <div className={styles.grid}>
-          {plans.map((plan) => (
-            <Card key={plan.id} data-workout-plan-id={plan.id}>
-              <CardHeader>
+          {filteredPlans.map((plan) => (
+            <Card key={plan.id} className={styles.planCard} data-workout-plan-id={plan.id}>
+              <CardHeader className={styles.cardHeader}>
                 <CardTitle>{plan.name}</CardTitle>
-                <span
-                  className={`${styles.badge} ${
-                    plan.level === 'beginner'
-                      ? styles.badgeBeginner
-                      : plan.level === 'intermediate'
-                        ? styles.badgeIntermediate
-                        : styles.badgeAdvanced
-                  }`}
-                >
-                  {plan.level.charAt(0).toUpperCase() + plan.level.slice(1)}
-                </span>
+                <div className={styles.cardMetaRow}>
+                  <Badge
+                    tone={
+                      plan.level === 'beginner'
+                        ? 'success'
+                        : plan.level === 'intermediate'
+                          ? 'warning'
+                          : 'danger'
+                    }
+                  >
+                    {plan.level.charAt(0).toUpperCase() + plan.level.slice(1)}
+                  </Badge>
+                  <Badge tone="neutral">
+                    <CalendarDays size={12} aria-hidden="true" />
+                    <span>
+                      {(plan.days_json ?? []).length}{' '}
+                      {(plan.days_json ?? []).length === 1 ? 'day' : 'days'}
+                    </span>
+                  </Badge>
+                </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className={styles.cardContent}>
                 <div className={styles.daysList}>
                   {(plan.days_json ?? []).map((d, i) => (
                     <div key={i} className={styles.dayItem}>
@@ -355,23 +447,31 @@ export default function WorkoutPlansList() {
                 </div>
 
                 <div className={styles.cardFooter}>
-                  <Button type="button" variant="ghost" onClick={() => openEditModal(plan)}>
-                    Edit
-                  </Button>
-                  {plan.canDelete && (
-                    <Button
-                      type="button"
-                      variant="danger"
-                      onClick={() => {
-                        setDeleteError('');
-                        setDeletingPlan(plan);
-                      }}
-                    >
-                      Delete
+                  <div className={styles.cardSecondaryActions}>
+                    <Button type="button" variant="ghost" onClick={() => openEditModal(plan)}>
+                      Edit
                     </Button>
-                  )}
-                  <Button type="button" variant="secondary" onClick={() => openAssignModal(plan)}>
-                    Assign to Member
+                    {plan.canDelete && (
+                      <Button
+                        type="button"
+                        variant="danger"
+                        onClick={() => {
+                          setDeleteError('');
+                          setDeletingPlan(plan);
+                        }}
+                      >
+                        Delete
+                      </Button>
+                    )}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className={styles.assignBtn}
+                    onClick={() => openAssignModal(plan)}
+                  >
+                    <UserPlus size={14} aria-hidden="true" />
+                    <span>Assign to Member</span>
                   </Button>
                 </div>
               </CardContent>

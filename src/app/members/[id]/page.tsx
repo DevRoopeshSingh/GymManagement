@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, X } from 'lucide-react';
+import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -182,7 +183,7 @@ export default function MemberProfile() {
           >
             <ArrowLeft size={24} />
           </button>
-          <div className={styles.avatar}>{member.name.charAt(0).toUpperCase()}</div>
+          <Avatar name={member.name} size="lg" />
           <div>
             <h1 className={styles.name}>{member.name}</h1>
             <p className={styles.phone}>{member.phone ?? 'No phone'}</p>

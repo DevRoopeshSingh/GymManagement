@@ -7,7 +7,7 @@
   display: flex;
   align-items: stretch;
   justify-content: center;
-  padding: 2rem 1.25rem 2.5rem;
+  padding: 2rem 1.25rem var(--page-bottom-clearance);
 }
 
 /* Subtle atmospheric radial mesh & grid texture */
@@ -988,7 +988,7 @@
 /* Desktop asymmetric split layout */
 @media (min-width: 1024px) {
   .page {
-    padding: 2.5rem 2rem;
+    padding: 2.25rem 2rem var(--page-bottom-clearance);
   }
 
   .shell {
@@ -1008,7 +1008,7 @@
 /* Compact screens */
 @media (max-width: 480px) {
   .page {
-    padding: 1.5rem 0.9rem 2rem;
+    padding: 1.5rem 0.9rem var(--page-bottom-clearance);
   }
 
   .card {
