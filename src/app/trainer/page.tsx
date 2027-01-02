@@ -1,5 +1,5 @@
-import Image from 'next/image';
 import { redirect } from 'next/navigation';
+import { RoleBanner } from '@/components/ui/RoleBanner';
 import { getSessionContext } from '@/utils/supabase/auth';
 import { getRoleHomePath } from '@/utils/roles';
 import { AssignedMembersCard } from './AssignedMembersCard';
@@ -16,16 +16,11 @@ export default async function TrainerHomePage() {
 
   return (
     <div className={styles.container}>
-      <header className={styles.heroBanner}>
-        <Image
-          src="/images/coaching-floor.jpg"
-          alt="Trainer coaching a member on the gym floor"
-          fill
-          priority
-          sizes="(max-width: 1120px) 100vw, 1120px"
-          className={styles.heroBannerImg}
-        />
-        <div className={styles.heroBannerScrim} aria-hidden="true" />
+      <RoleBanner
+        role="trainer"
+        priority
+        sizes="(max-width: 1120px) 100vw, 1120px"
+      >
         <div className={styles.heroBannerContent}>
           <span className={styles.heroEyebrow}>Trainer Workspace</span>
           <h1 className={styles.title}>Hi, {session.name}!</h1>
@@ -33,7 +28,7 @@ export default async function TrainerHomePage() {
             Assigned members, daily check-ins (IST), and coaching templates — scoped to your roster only.
           </p>
         </div>
-      </header>
+      </RoleBanner>
 
       <AssignedMembersCard />
     </div>

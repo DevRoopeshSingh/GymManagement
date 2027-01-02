@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { Users, UserCheck, AlertCircle, IndianRupee, X } from 'lucide-react';
 import { Button, getButtonClasses } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { RoleBanner } from '@/components/ui/RoleBanner';
 import { formatDisplayDate, formatInr } from '@/utils/dates';
 import styles from './dashboard.module.css';
 
@@ -197,23 +197,19 @@ export default function Dashboard() {
 
   return (
     <div className={styles.container}>
-      <header className={styles.heroBanner}>
-        <Image
-          src="/images/gym-reception.jpg"
-          alt="Modern dark gym reception counter"
-          fill
-          priority
-          sizes="(max-width: 1200px) 100vw, 1200px"
-          className={styles.heroBannerImg}
-        />
-        <div className={styles.heroBannerScrim} aria-hidden="true" />
+      <RoleBanner
+        role="owner"
+        priority
+        sizes="(max-width: 1200px) 100vw, 1200px"
+        className={styles.bannerGap}
+      >
         <div className={styles.heroBannerContent}>
           <h1 className={styles.title}>Dashboard</h1>
           <Link href="/members/new" className={getButtonClasses({ variant: 'primary' })}>
             Add Member
           </Link>
         </div>
-      </header>
+      </RoleBanner>
 
       {loadError && (
         <div className={styles.errorBanner} role="alert">

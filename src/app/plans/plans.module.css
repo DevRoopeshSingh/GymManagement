@@ -45,6 +45,23 @@
   z-index: 1;
 }
 
+.bannerGap {
+  margin-bottom: 1.25rem;
+}
+
+.heroMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.heroSubText {
+  margin-top: 0.25rem;
+  font-size: 0.88rem;
+  color: var(--text-body);
+}
+
 .heroBannerContent {
   position: relative;
   z-index: 2;
@@ -66,7 +83,7 @@
 }
 
 .title {
-  font-size: 1.9rem;
+  font-size: 1.75rem;
   font-weight: 700;
   letter-spacing: -0.03em;
   color: var(--text-high);
@@ -75,57 +92,115 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1.25rem;
+  gap: 1.15rem;
+  align-items: stretch;
 }
 
 .planCard {
   position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.cardHeader {
+  padding: 1.1rem 1.25rem 0.95rem;
+}
+
+.cardTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
 }
 
 .planPrice {
-  font-size: 2rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.priceAmount {
+  font-size: 1.9rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: var(--accent-text);
-  margin-top: 0.45rem;
   font-variant-numeric: tabular-nums;
 }
 
 .planDuration {
   font-size: 0.86rem;
   color: var(--text-muted);
-  font-weight: 400;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.cardContent {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1rem 1.25rem 1.1rem;
 }
 
 .featuresList {
-  margin-top: 0.75rem;
+  margin: 0 0 1.05rem;
   list-style: none;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.5rem;
+}
+
+.noFeatures {
+  margin: 0 0 1.05rem;
+  font-size: 0.84rem;
+  color: var(--text-placeholder);
+  font-style: italic;
 }
 
 .featureItem {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  font-size: 0.88rem;
+  gap: 0.5rem;
+  font-size: 0.87rem;
+  line-height: 1.4;
   color: var(--text-body);
 }
 
 .checkIcon {
-  color: var(--accent-mint);
+  color: var(--accent-mint-text);
   flex-shrink: 0;
 }
 
 .cardFooter {
   display: flex;
-  justify-content: flex-end;
-  gap: 0.65rem;
-  margin-top: 1.35rem;
-  padding-top: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
   border-top: 1px solid var(--border-subtle);
+}
+
+.editBtn {
+  padding: 0.42rem 0.9rem;
+  font-size: 0.84rem;
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.editBtn:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  background-color: var(--bg-hover-strong);
+  color: var(--text-primary);
+}
+
+.deleteBtn {
+  padding: 0.42rem 0.78rem;
+  font-size: 0.82rem;
 }
 
 /* Modal Styles */

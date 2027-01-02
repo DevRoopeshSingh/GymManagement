@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import Image from 'next/image';
-import { Check, X } from 'lucide-react';
+import { CalendarDays, Check, Pencil, Trash2, X } from 'lucide-react';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { RoleBanner } from '@/components/ui/RoleBanner';
 import styles from './plans.module.css';
 
 interface Plan {
@@ -229,22 +230,30 @@ export default function PlansList() {
 
   return (
     <div className={styles.container}>
-      <header className={styles.heroBanner}>
-        <Image
-          src="/images/plans-membership.jpg"
-          alt="Minimalist dark gym locker lounge"
-          fill
-          sizes="(max-width: 1200px) 100vw, 1200px"
-          className={styles.heroBannerImg}
-        />
-        <div className={styles.heroBannerScrim} aria-hidden="true" />
+      <RoleBanner
+        role="owner"
+        src="/images/plans-membership.jpg"
+        alt="Minimalist dark gym locker lounge"
+        objectPosition="64% 58%"
+        priority
+        sizes="(max-width: 1200px) 100vw, 1200px"
+        className={styles.bannerGap}
+      >
         <div className={styles.heroBannerContent}>
-          <h1 className={styles.title}>Membership Plans</h1>
+          <div>
+            <div className={styles.heroMeta}>
+              <h1 className={styles.title}>Membership Plans</h1>
+              <Badge tone="accent">{loading ? '—' : `${plans.length} plans`}</Badge>
+            </div>
+            <p className={styles.heroSubText}>
+              Configure pricing tiers, billing durations, and included perks.
+            </p>
+          </div>
           <Button type="button" variant="primary" onClick={openCreateModal}>
             Create Plan
           </Button>
         </div>
-      </header>
+      </RoleBanner>
 
       {loadError && (
         <div className={styles.errorBanner} role="alert">
@@ -263,36 +272,63 @@ export default function PlansList() {
         </div>
       ) : (
         <div className={styles.grid}>
-          {plans.map((plan) => (
-            <Card key={plan.id} className={styles.planCard} data-plan-id={plan.id}>
-              <CardHeader>
-                <CardTitle>{plan.name}</CardTitle>
-                <div className={styles.planPrice}>
-                  ₹{Number(plan.price).toLocaleString('en-IN')}{' '}
-                  <span className={styles.planDuration}>/ {plan.duration_days} days</span>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <ul className={styles.featuresList}>
-                  {(plan.features_json || []).map((feature: string, i: number) => (
-                    <li key={i} className={styles.featureItem}>
-                      <Check size={16} className={styles.checkIcon} />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
+          {plans.map((plan) => {
+            const featureList = plan.features_json || [];
+            return (
+              <Card key={plan.id} className={styles.planCard} data-plan-id={plan.id}>
+                <CardHeader className={styles.cardHeader}>
+                  <div className={styles.cardTitleRow}>
+                    <CardTitle>{plan.name}</CardTitle>
+                    <Badge tone="info">
+                      <CalendarDays size={12} aria-hidden="true" />
+                      <span>{plan.duration_days} days</span>
+                    </Badge>
+                  </div>
+                  <div className={styles.planPrice}>
+                    <span className={styles.priceAmount}>
+                      ₹{Number(plan.price).toLocaleString('en-IN')}
+                    </span>
+                    <span className={styles.planDuration}>/ {plan.duration_days} days</span>
+                  </div>
+                </CardHeader>
+                <CardContent className={styles.cardContent}>
+                  {featureList.length > 0 ? (
+                    <ul className={styles.featuresList}>
+                      {featureList.map((feature: string, i: number) => (
+                        <li key={i} className={styles.featureItem}>
+                          <Check size={15} className={styles.checkIcon} aria-hidden="true" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className={styles.noFeatures}>No perks listed yet.</p>
+                  )}
 
-                <div className={styles.cardFooter}>
-                  <Button type="button" variant="ghost" onClick={() => openEditModal(plan)}>
-                    Edit
-                  </Button>
-                  <Button type="button" variant="danger" onClick={() => openDeleteModal(plan)}>
-                    Delete
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                  <div className={styles.cardFooter}>
+                    <Button
+                      type="button"
+                      variant="danger"
+                      className={styles.deleteBtn}
+                      onClick={() => openDeleteModal(plan)}
+                    >
+                      <Trash2 size={14} aria-hidden="true" />
+                      <span>Delete</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className={styles.editBtn}
+                      onClick={() => openEditModal(plan)}
+                    >
+                      <Pencil size={14} aria-hidden="true" />
+                      <span>Edit</span>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
 

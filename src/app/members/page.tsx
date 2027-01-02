@@ -2,12 +2,12 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Search } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { getButtonClasses } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { RoleBanner } from '@/components/ui/RoleBanner';
 import { formatDisplayDate } from '@/utils/dates';
 import styles from './members.module.css';
 
@@ -74,15 +74,15 @@ export default function MembersList() {
 
   return (
     <div className={styles.container}>
-      <header className={styles.heroBanner}>
-        <Image
-          src="/images/coaching-floor.jpg"
-          alt="Trainer and member on the gym floor"
-          fill
-          sizes="(max-width: 1200px) 100vw, 1200px"
-          className={styles.heroBannerImg}
-        />
-        <div className={styles.heroBannerScrim} aria-hidden="true" />
+      <RoleBanner
+        role="owner"
+        src="/images/coaching-floor.jpg"
+        alt="Trainer and member on the gym floor"
+        objectPosition="62% 24%"
+        priority
+        sizes="(max-width: 1200px) 100vw, 1200px"
+        className={styles.bannerGap}
+      >
         <div className={styles.heroBannerContent}>
           <div className={styles.heroMeta}>
             <h1 className={styles.title}>Members</h1>
@@ -92,7 +92,7 @@ export default function MembersList() {
             Add Member
           </Link>
         </div>
-      </header>
+      </RoleBanner>
 
       <div className={styles.controls}>
         <div className={styles.search}>

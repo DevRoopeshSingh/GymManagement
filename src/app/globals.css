@@ -81,16 +81,28 @@
     radial-gradient(640px 420px at 88% 8%, rgba(46, 242, 200, 0.055), transparent 68%),
     radial-gradient(560px 380px at 50% 100%, rgba(182, 255, 46, 0.03), transparent 72%);
   --ambient-grid-line: rgba(255, 255, 255, 0.026);
-  --hero-media-opacity: 0.28;
-  --banner-media-opacity: 0.44;
+  --hero-media-opacity: 0.34;
+  --banner-media-opacity: 0.78;
   --scrim-hero:
-    linear-gradient(180deg, rgba(8, 10, 9, 0.76) 0%, rgba(8, 10, 9, 0.6) 40%, rgba(8, 10, 9, 0.95) 82%, #080a09 100%),
-    radial-gradient(ellipse 80% 70% at 30% 30%, rgba(8, 10, 9, 0.68), transparent 72%);
-  --scrim-banner:
-    linear-gradient(90deg, rgba(8, 10, 9, 0.97) 0%, rgba(8, 10, 9, 0.88) 44%, rgba(8, 10, 9, 0.48) 78%, rgba(8, 10, 9, 0.28) 100%),
-    linear-gradient(180deg, rgba(8, 10, 9, 0.18) 0%, rgba(8, 10, 9, 0.56) 100%);
-  --scrim-banner-mobile:
-    linear-gradient(180deg, rgba(8, 10, 9, 0.82) 0%, rgba(8, 10, 9, 0.95) 100%);
+    linear-gradient(180deg, rgba(8, 10, 9, 0.74) 0%, rgba(8, 10, 9, 0.56) 40%, rgba(8, 10, 9, 0.94) 82%, #080a09 100%),
+    radial-gradient(ellipse 80% 70% at 30% 30%, rgba(8, 10, 9, 0.65), transparent 72%);
+  --scrim-banner: linear-gradient(
+    90deg,
+    rgba(8, 10, 9, 0.95) 0%,
+    rgba(8, 10, 9, 0.82) 38%,
+    rgba(8, 10, 9, 0.34) 68%,
+    rgba(8, 10, 9, 0.14) 100%
+  );
+  --scrim-banner-mobile: linear-gradient(
+    90deg,
+    rgba(8, 10, 9, 0.92) 0%,
+    rgba(8, 10, 9, 0.82) 60%,
+    rgba(8, 10, 9, 0.54) 100%
+  );
+  --bg-banner-fallback:
+    radial-gradient(520px 220px at 88% 28%, rgba(182, 255, 46, 0.14), transparent 72%),
+    radial-gradient(420px 200px at 68% 92%, rgba(46, 242, 200, 0.1), transparent 72%),
+    linear-gradient(135deg, #121815 0%, #0d1210 56%, #0a0e0c 100%);
   --scrim-auth: radial-gradient(ellipse 68% 68% at 50% 48%, rgba(8, 10, 9, 0.56) 0%, rgba(8, 10, 9, 0.94) 72%, #080a09 100%);
   --scrim-showcase:
     linear-gradient(145deg, rgba(8, 10, 9, 0.88) 0%, rgba(8, 10, 9, 0.56) 52%, rgba(8, 10, 9, 0.9) 100%),
@@ -217,16 +229,28 @@
     radial-gradient(640px 420px at 88% 8%, rgba(13, 148, 136, 0.08), transparent 68%),
     radial-gradient(560px 380px at 50% 100%, rgba(163, 230, 53, 0.08), transparent 72%);
   --ambient-grid-line: rgba(15, 23, 42, 0.045);
-  --hero-media-opacity: 0.16;
-  --banner-media-opacity: 0.26;
+  --hero-media-opacity: 0.24;
+  --banner-media-opacity: 0.72;
   --scrim-hero:
-    linear-gradient(180deg, rgba(248, 250, 252, 0.82) 0%, rgba(248, 250, 252, 0.66) 40%, rgba(248, 250, 252, 0.97) 84%, #f8fafc 100%),
-    radial-gradient(ellipse 80% 70% at 30% 30%, rgba(248, 250, 252, 0.76), transparent 72%);
-  --scrim-banner:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.93) 46%, rgba(248, 250, 252, 0.6) 78%, rgba(248, 250, 252, 0.36) 100%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(248, 250, 252, 0.64) 100%);
-  --scrim-banner-mobile:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 250, 252, 0.97) 100%);
+    linear-gradient(180deg, rgba(248, 250, 252, 0.82) 0%, rgba(248, 250, 252, 0.64) 40%, rgba(248, 250, 252, 0.96) 84%, #f8fafc 100%),
+    radial-gradient(ellipse 80% 70% at 30% 30%, rgba(248, 250, 252, 0.72), transparent 72%);
+  --scrim-banner: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.88) 34%,
+    rgba(248, 250, 252, 0.48) 62%,
+    rgba(248, 250, 252, 0.16) 100%
+  );
+  --scrim-banner-mobile: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(255, 255, 255, 0.86) 58%,
+    rgba(248, 250, 252, 0.62) 100%
+  );
+  --bg-banner-fallback:
+    radial-gradient(520px 220px at 88% 28%, rgba(163, 230, 53, 0.22), transparent 72%),
+    radial-gradient(420px 200px at 68% 92%, rgba(13, 148, 136, 0.14), transparent 72%),
+    linear-gradient(135deg, #ffffff 0%, #f1f5f9 62%, #e2e8f0 100%);
   --scrim-auth: radial-gradient(ellipse 68% 68% at 50% 48%, rgba(248, 250, 252, 0.72) 0%, rgba(248, 250, 252, 0.95) 72%, #f8fafc 100%);
   --divider-color: rgba(15, 23, 42, 0.16);
   --scrim-showcase:

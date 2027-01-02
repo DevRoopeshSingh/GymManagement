@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { RoleBanner } from '@/components/ui/RoleBanner';
 import { formatDisplayDate, formatInr } from '@/utils/dates';
 import styles from './member.module.css';
 
@@ -121,23 +121,19 @@ export default function MemberDashboard() {
 
   return (
     <div className={styles.container}>
-      <header className={styles.heroBanner}>
-        <Image
-          src="/images/hero-gym.jpg"
-          alt="Dark luxury gym interior"
-          fill
-          priority
-          sizes="(max-width: 1040px) 100vw, 1040px"
-          className={styles.heroBannerImg}
-        />
-        <div className={styles.heroBannerScrim} aria-hidden="true" />
+      <RoleBanner
+        role="member"
+        priority
+        sizes="(max-width: 1040px) 100vw, 1040px"
+        className={styles.bannerGap}
+      >
         <div className={styles.heroBannerContent}>
           <h1 className={styles.welcomeText}>
             {loading ? 'Welcome back!' : `Hi, ${firstName}!`}
           </h1>
           <p className={styles.subText}>Here is your fitness overview</p>
         </div>
-      </header>
+      </RoleBanner>
 
       {error && (
         <div
