@@ -1,25 +1,57 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Button } from '@/components/ui/Button';
+import { getButtonClasses } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { formatDisplayDate } from '@/utils/dates';
 import styles from './members.module.css';
 
-// Mock Data
-const initialMembers = [
-  { id: 1, name: 'Rahul Sharma', phone: '+91 9876543210', plan: '3 Months Pro', status: 'active', joined: '12 Jan 2024' },
-  { id: 2, name: 'Priya Patel', phone: '+91 9876543211', plan: '1 Month Basic', status: 'active', joined: '05 Feb 2024' },
-  { id: 3, name: 'Amit Kumar', phone: '+91 9876543212', plan: '6 Months Elite', status: 'expired', joined: '10 Aug 2023' },
-];
+interface MemberRow {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  planName: string;
+  status: string;
+  joinedAt: string;
+}
 
 export default function MembersList() {
+  const [allMembers, setAllMembers] = useState<MemberRow[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const members = initialMembers.filter(m => 
-    m.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    m.phone.includes(searchTerm)
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const res = await fetch('/api/members', { cache: 'no-store' });
+        const data = (await res.json()) as { members?: MemberRow[]; error?: string };
+        if (!active) return;
+        if (!res.ok) {
+          setError(data.error ?? 'Failed to load members.');
+          return;
+        }
+        setAllMembers(data.members ?? []);
+      } catch {
+        if (active) setError('Unable to reach server.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const members = allMembers.filter(
+    (m) =>
+      m.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      m.phone.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -35,21 +67,39 @@ export default function MembersList() {
         <div className={styles.heroBannerScrim} aria-hidden="true" />
         <div className={styles.heroBannerContent}>
           <h1 className={styles.title}>Members</h1>
-          <Link href="/members/new">
-            <Button variant="primary">Add Member</Button>
+          <Link href="/members/new" className={getButtonClasses({ variant: 'primary' })}>
+            Add Member
           </Link>
         </div>
       </header>
 
       <div className={styles.controls}>
         <div className={styles.search}>
-          <Input 
-            placeholder="Search by name or phone..." 
+          <Input
+            placeholder="Search by name or phone..."
+            aria-label="Search members"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
       </div>
+
+      {error && (
+        <p
+          role="alert"
+          style={{
+            marginBottom: '1rem',
+            padding: '0.75rem 1rem',
+            borderRadius: 'var(--radius-md)',
+            backgroundColor: 'var(--danger-bg)',
+            border: '1px solid var(--danger-border)',
+            color: 'var(--danger-text)',
+            fontSize: '0.88rem',
+          }}
+        >
+          {error}
+        </p>
+      )}
 
       <div className={styles.tableContainer}>
         <table className={styles.table}>
@@ -64,23 +114,37 @@ export default function MembersList() {
             </tr>
           </thead>
           <tbody>
-            {members.map((member) => (
-              <tr key={member.id} className={styles.tr}>
-                <td className={styles.td}>{member.name}</td>
-                <td className={styles.td}>{member.phone}</td>
-                <td className={styles.td}>{member.plan}</td>
-                <td className={styles.td}>
-                  <span className={`${styles.badge} ${member.status === 'active' ? styles.badgeActive : styles.badgeExpired}`}>
-                    {member.status.charAt(0).toUpperCase() + member.status.slice(1)}
-                  </span>
-                </td>
-                <td className={styles.td}>{member.joined}</td>
-                <td className={styles.td}>
-                  <button className={styles.actionBtn}>View Profile</button>
+            {loading ? (
+              <tr>
+                <td colSpan={6} className={styles.td} style={{ textAlign: 'center', padding: '2rem' }}>
+                  Loading members...
                 </td>
               </tr>
-            ))}
-            {members.length === 0 && (
+            ) : (
+              members.map((member) => (
+                <tr key={member.id} className={styles.tr}>
+                  <td className={styles.td}>{member.name}</td>
+                  <td className={styles.td}>{member.phone}</td>
+                  <td className={styles.td}>{member.planName}</td>
+                  <td className={styles.td}>
+                    <span
+                      className={`${styles.badge} ${
+                        member.status === 'active' ? styles.badgeActive : styles.badgeExpired
+                      }`}
+                    >
+                      {member.status.charAt(0).toUpperCase() + member.status.slice(1)}
+                    </span>
+                  </td>
+                  <td className={styles.td}>{formatDisplayDate(member.joinedAt)}</td>
+                  <td className={styles.td}>
+                    <Link href={`/members/${member.id}`} className={styles.actionBtn}>
+                      View Profile
+                    </Link>
+                  </td>
+                </tr>
+              ))
+            )}
+            {!loading && members.length === 0 && (
               <tr>
                 <td colSpan={6} className={styles.td} style={{ textAlign: 'center', padding: '2rem' }}>
                   No members found.

@@ -1,61 +1,193 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { formatDisplayDate, formatInr } from '@/utils/dates';
 import styles from './profile.module.css';
+
+interface MemberDetail {
+  id: string;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  dob: string | null;
+  gender: string | null;
+  fitness_goals: string | null;
+  emergency_contact_name: string | null;
+  emergency_contact_phone: string | null;
+  status: string;
+  joined_at: string;
+  membership: {
+    id: string;
+    planId: string;
+    planName: string;
+    planPrice: number;
+    durationDays: number;
+    startDate: string;
+    endDate: string;
+    status: string;
+  } | null;
+  payments: Array<{
+    id: string;
+    amount: number;
+    method: string;
+    status: string;
+    paidAt: string;
+  }>;
+}
 
 export default function MemberProfile() {
   const router = useRouter();
+  const params = useParams<{ id: string }>();
+  const memberId = params?.id;
+
+  const [member, setMember] = useState<MemberDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [paymentAmount, setPaymentAmount] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('UPI');
+  const [paymentMethod, setPaymentMethod] = useState<'upi' | 'cash' | 'card' | 'other'>('upi');
+  const [paymentError, setPaymentError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  // Mock data
-  const member = {
-    name: 'Rahul Sharma',
-    phone: '+91 9876543210',
-    dob: '15 May 1995',
-    gender: 'Male',
-    goals: 'Muscle Gain',
-    emergencyContact: 'Rohan Sharma (+91 9876543211)',
-    plan: {
-      name: '3 Months Pro',
-      status: 'active',
-      startDate: '12 Jan 2024',
-      endDate: '12 Apr 2024',
-      price: 4000
-    },
-    payments: [
-      { id: 1, date: '12 Jan 2024', amount: 4000, method: 'UPI', status: 'Success' }
-    ]
-  };
+  const loadMember = useCallback(async () => {
+    if (!memberId) return;
+    setLoadError('');
+    try {
+      const res = await fetch(`/api/members/${memberId}`, { cache: 'no-store' });
+      const data = (await res.json()) as { member?: MemberDetail; error?: string };
+      if (!res.ok || !data.member) {
+        setLoadError(data.error ?? 'Member not found.');
+        return;
+      }
+      setMember(data.member);
+      setPaymentAmount(
+        data.member.membership?.planPrice ? String(data.member.membership.planPrice) : ''
+      );
+    } catch {
+      setLoadError('Unable to reach server.');
+    } finally {
+      setLoading(false);
+    }
+  }, [memberId]);
 
-  const handleRecordPayment = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (!memberId) return;
+    let active = true;
+    const init = async () => {
+      try {
+        const res = await fetch(`/api/members/${memberId}`, { cache: 'no-store' });
+        const data = (await res.json()) as { member?: MemberDetail; error?: string };
+        if (!active) return;
+        if (!res.ok || !data.member) {
+          setLoadError(data.error ?? 'Member not found.');
+          return;
+        }
+        setMember(data.member);
+        setPaymentAmount(
+          data.member.membership?.planPrice ? String(data.member.membership.planPrice) : ''
+        );
+      } catch {
+        if (active) setLoadError('Unable to reach server.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void init();
+    return () => {
+      active = false;
+    };
+  }, [memberId]);
+
+  const handleRecordPayment = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Record payment logic
-    setIsPaymentModalOpen(false);
+    if (!member?.membership) return;
+    setPaymentError('');
+
+    const parsed = Number(paymentAmount);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      setPaymentError('Please enter a valid payment amount greater than zero.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/payments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          membershipId: member.membership.id,
+          amount: parsed,
+          method: paymentMethod,
+        }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setPaymentError(data.error ?? 'Could not record payment.');
+        setSubmitting(false);
+        return;
+      }
+      setIsPaymentModalOpen(false);
+      await loadMember();
+    } catch {
+      setPaymentError('Unable to reach server.');
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  if (loading) {
+    return (
+      <div className={styles.container}>
+        <p style={{ color: 'var(--text-muted)' }}>Loading member profile...</p>
+      </div>
+    );
+  }
+
+  if (loadError || !member) {
+    return (
+      <div className={styles.container}>
+        <Button type="button" variant="ghost" onClick={() => router.push('/members')}>
+          <ArrowLeft size={18} />
+          <span>Back to Members</span>
+        </Button>
+        <p role="alert" style={{ marginTop: '1rem', color: 'var(--danger-text)' }}>
+          {loadError || 'Member not found.'}
+        </p>
+      </div>
+    );
+  }
+
+  const emergencyDisplay =
+    member.emergency_contact_name || member.emergency_contact_phone
+      ? `${member.emergency_contact_name ?? ''}${
+          member.emergency_contact_phone ? ` (${member.emergency_contact_phone})` : ''
+        }`.trim()
+      : '—';
 
   return (
     <div className={styles.container}>
       <header className={styles.header}>
         <div className={styles.profileInfo}>
-          <button onClick={() => router.back()} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}>
+          <button
+            type="button"
+            aria-label="Go back"
+            onClick={() => router.back()}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}
+          >
             <ArrowLeft size={24} />
           </button>
-          <div className={styles.avatar}>
-            {member.name.charAt(0)}
-          </div>
+          <div className={styles.avatar}>{member.name.charAt(0).toUpperCase()}</div>
           <div>
             <h1 className={styles.name}>{member.name}</h1>
-            <p className={styles.phone}>{member.phone}</p>
+            <p className={styles.phone}>{member.phone ?? 'No phone'}</p>
           </div>
         </div>
-        <Button variant="primary">Edit Profile</Button>
       </header>
 
       <div className={styles.grid}>
@@ -66,20 +198,28 @@ export default function MemberProfile() {
             </CardHeader>
             <CardContent>
               <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>Email</span>
+                <span className={styles.detailValue}>{member.email ?? '—'}</span>
+              </div>
+              <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Date of Birth</span>
-                <span className={styles.detailValue}>{member.dob}</span>
+                <span className={styles.detailValue}>
+                  {member.dob ? formatDisplayDate(member.dob) : '—'}
+                </span>
               </div>
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Gender</span>
-                <span className={styles.detailValue}>{member.gender}</span>
+                <span className={styles.detailValue}>
+                  {member.gender ? member.gender.charAt(0).toUpperCase() + member.gender.slice(1) : '—'}
+                </span>
               </div>
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Goals</span>
-                <span className={styles.detailValue}>{member.goals}</span>
+                <span className={styles.detailValue}>{member.fitness_goals ?? '—'}</span>
               </div>
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Emergency Contact</span>
-                <span className={styles.detailValue}>{member.emergencyContact}</span>
+                <span className={styles.detailValue}>{emergencyDisplay}</span>
               </div>
             </CardContent>
           </Card>
@@ -90,30 +230,57 @@ export default function MemberProfile() {
             <CardHeader>
               <div className={styles.cardHeader}>
                 <CardTitle>Current Plan</CardTitle>
-                <span className={`${styles.badge} ${member.plan.status === 'active' ? styles.badgeActive : styles.badgeExpired}`}>
-                  {member.plan.status.toUpperCase()}
-                </span>
+                {member.membership && (
+                  <span
+                    className={`${styles.badge} ${
+                      member.membership.status === 'active' ? styles.badgeActive : styles.badgeExpired
+                    }`}
+                  >
+                    {member.membership.status.toUpperCase()}
+                  </span>
+                )}
               </div>
             </CardHeader>
             <CardContent>
-              <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Plan Name</span>
-                <span className={styles.detailValue}>{member.plan.name}</span>
-              </div>
-              <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Duration</span>
-                <span className={styles.detailValue}>{member.plan.startDate} to {member.plan.endDate}</span>
-              </div>
-              <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Price</span>
-                <span className={styles.detailValue}>₹{member.plan.price}</span>
-              </div>
-              
-              <div style={{ marginTop: 'var(--spacing-4)' }}>
-                <Button variant="secondary" fullWidth onClick={() => setIsPaymentModalOpen(true)}>
-                  Record Payment / Renew
-                </Button>
-              </div>
+              {member.membership ? (
+                <>
+                  <div className={styles.detailRow}>
+                    <span className={styles.detailLabel}>Plan Name</span>
+                    <span className={styles.detailValue}>{member.membership.planName}</span>
+                  </div>
+                  <div className={styles.detailRow}>
+                    <span className={styles.detailLabel}>Duration</span>
+                    <span className={styles.detailValue}>
+                      {formatDisplayDate(member.membership.startDate)} to{' '}
+                      {formatDisplayDate(member.membership.endDate)}
+                    </span>
+                  </div>
+                  <div className={styles.detailRow}>
+                    <span className={styles.detailLabel}>Price</span>
+                    <span className={styles.detailValue}>
+                      {formatInr(member.membership.planPrice)}
+                    </span>
+                  </div>
+
+                  <div style={{ marginTop: 'var(--spacing-4)' }}>
+                    <Button
+                      variant="secondary"
+                      fullWidth
+                      onClick={() => {
+                        setPaymentError('');
+                        setPaymentAmount(String(member.membership?.planPrice || ''));
+                        setIsPaymentModalOpen(true);
+                      }}
+                    >
+                      Record Payment / Renew
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                  No active membership assigned yet.
+                </p>
+              )}
             </CardContent>
           </Card>
 
@@ -122,58 +289,131 @@ export default function MemberProfile() {
               <CardTitle>Payment History</CardTitle>
             </CardHeader>
             <CardContent>
-              {member.payments.map(payment => (
-                <div key={payment.id} className={styles.detailRow}>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span className={styles.detailValue}>₹{payment.amount} via {payment.method}</span>
-                    <span className={styles.detailLabel}>{payment.date}</span>
+              {member.payments.length === 0 ? (
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                  No payments recorded yet.
+                </p>
+              ) : (
+                member.payments.map((payment) => (
+                  <div key={payment.id} className={styles.detailRow}>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span className={styles.detailValue}>
+                        {formatInr(payment.amount)} via {payment.method.toUpperCase()}
+                      </span>
+                      <span className={styles.detailLabel}>
+                        {new Date(payment.paidAt).toLocaleDateString('en-GB', {
+                          timeZone: 'Asia/Kolkata',
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </span>
+                    </div>
+                    <span className={`${styles.badge} ${styles.badgeActive}`}>
+                      {payment.status.charAt(0).toUpperCase() + payment.status.slice(1)}
+                    </span>
                   </div>
-                  <span className={`${styles.badge} ${styles.badgeActive}`}>{payment.status}</span>
-                </div>
-              ))}
+                ))
+              )}
             </CardContent>
           </Card>
         </div>
       </div>
 
-      {isPaymentModalOpen && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modalContent}>
+      {isPaymentModalOpen && member.membership && (
+        <div
+          className={styles.modalOverlay}
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !submitting) setIsPaymentModalOpen(false);
+          }}
+        >
+          <div
+            className={styles.modalContent}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="member-payment-modal-title"
+          >
             <div className={styles.modalHeader}>
-              <h2 className={styles.modalTitle}>Record Payment</h2>
-              <button className={styles.closeBtn} onClick={() => setIsPaymentModalOpen(false)}>
-                <X size={24} />
+              <h2 id="member-payment-modal-title" className={styles.modalTitle}>
+                Record Payment
+              </h2>
+              <button
+                type="button"
+                className={styles.closeBtn}
+                aria-label="Close payment modal"
+                onClick={() => setIsPaymentModalOpen(false)}
+              >
+                <X size={20} />
               </button>
             </div>
-            
-            <form onSubmit={handleRecordPayment}>
+
+            <form onSubmit={handleRecordPayment} noValidate>
               <div className={styles.modalBody}>
-                <Input 
-                  label="Amount (₹)" 
-                  type="number" 
+                {paymentError && (
+                  <p role="alert" style={{ color: 'var(--danger-text)', fontSize: '0.84rem' }}>
+                    {paymentError}
+                  </p>
+                )}
+
+                <Input
+                  label="Amount (₹)"
+                  type="number"
+                  min={1}
                   value={paymentAmount}
                   onChange={(e) => setPaymentAmount(e.target.value)}
-                  placeholder={member.plan.price.toString()}
-                  required 
+                  placeholder={String(member.membership.planPrice)}
+                  required
                 />
-                
+
                 <div>
-                  <label style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', display: 'block', marginBottom: 'var(--spacing-1)' }}>Payment Method</label>
-                  <select 
-                    value={paymentMethod}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                    style={{ width: '100%', height: '2.5rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', padding: '0 var(--spacing-3)' }}
+                  <label
+                    htmlFor="member-payment-method"
+                    style={{
+                      fontSize: '0.82rem',
+                      fontWeight: 500,
+                      color: 'var(--text-body)',
+                      display: 'block',
+                      marginBottom: '0.4rem',
+                    }}
                   >
-                    <option value="UPI">UPI</option>
-                    <option value="Cash">Cash</option>
-                    <option value="Card">Card</option>
+                    Payment Method
+                  </label>
+                  <select
+                    id="member-payment-method"
+                    value={paymentMethod}
+                    onChange={(e) =>
+                      setPaymentMethod(e.target.value as 'upi' | 'cash' | 'card' | 'other')
+                    }
+                    style={{
+                      width: '100%',
+                      height: '2.7rem',
+                      borderRadius: 'var(--radius-md)',
+                      border: '1px solid var(--border-subtle)',
+                      backgroundColor: 'var(--surface-field)',
+                      padding: '0 0.85rem',
+                    }}
+                  >
+                    <option value="upi">UPI</option>
+                    <option value="cash">Cash</option>
+                    <option value="card">Card</option>
+                    <option value="other">Other</option>
                   </select>
                 </div>
               </div>
-              
+
               <div className={styles.modalFooter}>
-                <Button type="button" variant="ghost" onClick={() => setIsPaymentModalOpen(false)}>Cancel</Button>
-                <Button type="submit" variant="primary">Confirm Payment</Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setIsPaymentModalOpen(false)}
+                  disabled={submitting}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" variant="primary" disabled={submitting}>
+                  {submitting ? 'Saving...' : 'Confirm Payment'}
+                </Button>
               </div>
             </form>
           </div>

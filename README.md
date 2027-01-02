@@ -16,7 +16,8 @@ A multi-tenant gym management and fitness tracking platform for **gym owners**, 
 - **Database & Multi-Tenant Security**
   - Numbered SQL migrations under `supabase/migrations/` (tracked in `public.schema_migrations`).
   - Strict Row Level Security across all 18 tables — `anon` has zero access, gyms are isolated from each other, members are read-only on payments/memberships/plans/assigned plans (and can only mark own notifications as read), trainers see only assigned members with zero billing/revenue access, and no user can change their own role or gym.
-  - Pre-signup member support (`gym_members.user_id` nullable until invite acceptance).
+  - Pre-signup member support (`gym_members.user_
+  id` nullable until invite acceptance).
   - Explicit `Asia/Kolkata` timezone helpers (`public.ist_today()`, `public.to_ist_date()`) for attendance, logs, and default dates.
   - Automated two-gym RLS & timezone test suite (`npm run test:rls`, runs as `anon`, `authenticated`, and `service_role`, rolling back all test data).
 - **Auth, Invites & Route Protection**

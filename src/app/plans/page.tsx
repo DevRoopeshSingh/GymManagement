@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
-import { createClient } from '@/utils/supabase/client';
 import styles from './plans.module.css';
 
 interface Plan {
@@ -19,74 +18,212 @@ interface Plan {
   created_at: string;
 }
 
+interface FieldErrors {
+  name?: string;
+  duration?: string;
+  price?: string;
+}
+
 export default function PlansList() {
   const [plans, setPlans] = useState<Plan[]>([]);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
-  const fetchPlans = React.useCallback(async () => {
-    const supabase = createClient();
-    const { data } = await supabase.from('plans').select('*').order('created_at', { ascending: false });
-    if (data) setPlans(data as Plan[]);
+  // Create / Edit modal state
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingPlan, setEditingPlan] = useState<Plan | null>(null);
+  const [planName, setPlanName] = useState('');
+  const [duration, setDuration] = useState('');
+  const [price, setPrice] = useState('');
+  const [features, setFeatures] = useState('');
+  const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [saving, setSaving] = useState(false);
+
+  // Delete confirmation modal state
+  const [deletingPlan, setDeletingPlan] = useState<Plan | null>(null);
+  const [deleteError, setDeleteError] = useState('');
+  const [deleting, setDeleting] = useState(false);
+
+  const fetchPlans = useCallback(async () => {
+    setLoadError('');
+    try {
+      const res = await fetch('/api/plans', { cache: 'no-store' });
+      const data = (await res.json()) as { plans?: Plan[]; error?: string };
+      if (!res.ok) {
+        setLoadError(data.error ?? 'Could not load plans.');
+        return;
+      }
+      setPlans(data.plans ?? []);
+    } catch {
+      setLoadError('Unable to reach server. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  // Fetch plans on mount
-  React.useEffect(() => {
+  useEffect(() => {
     let active = true;
-    const loadPlans = async () => {
-      const supabase = createClient();
-      const { data } = await supabase.from('plans').select('*').order('created_at', { ascending: false });
-      if (active && data) setPlans(data as Plan[]);
+    const init = async () => {
+      try {
+        const res = await fetch('/api/plans', { cache: 'no-store' });
+        const data = (await res.json()) as { plans?: Plan[]; error?: string };
+        if (!active) return;
+        if (!res.ok) {
+          setLoadError(data.error ?? 'Could not load plans.');
+          return;
+        }
+        setPlans(data.plans ?? []);
+      } catch {
+        if (active) setLoadError('Unable to reach server. Please try again.');
+      } finally {
+        if (active) setLoading(false);
+      }
     };
-    void loadPlans();
+    void init();
     return () => {
       active = false;
     };
   }, []);
 
-  // Form state
-  const [planName, setPlanName] = useState('');
-  const [duration, setDuration] = useState('');
-  const [price, setPrice] = useState('');
-  const [features, setFeatures] = useState('');
+  // Close open dialogs on Escape
+  useEffect(() => {
+    if (!isFormOpen && !deletingPlan) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (deletingPlan && !deleting) {
+        setDeletingPlan(null);
+        setDeleteError('');
+      } else if (isFormOpen && !saving) {
+        setIsFormOpen(false);
+        setEditingPlan(null);
+        setFormError('');
+        setFieldErrors({});
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isFormOpen, deletingPlan, saving, deleting]);
 
-  const handleCreatePlan = async (e: React.FormEvent) => {
+  const openCreateModal = () => {
+    setEditingPlan(null);
+    setPlanName('');
+    setDuration('');
+    setPrice('');
+    setFeatures('');
+    setFormError('');
+    setFieldErrors({});
+    setIsFormOpen(true);
+  };
+
+  const openEditModal = (plan: Plan) => {
+    setEditingPlan(plan);
+    setPlanName(plan.name);
+    setDuration(String(plan.duration_days));
+    setPrice(String(plan.price));
+    setFeatures((plan.features_json ?? []).join('\n'));
+    setFormError('');
+    setFieldErrors({});
+    setIsFormOpen(true);
+  };
+
+  const closeFormModal = () => {
+    if (saving) return;
+    setIsFormOpen(false);
+    setEditingPlan(null);
+    setFormError('');
+    setFieldErrors({});
+  };
+
+  const openDeleteModal = (plan: Plan) => {
+    setDeletingPlan(plan);
+    setDeleteError('');
+  };
+
+  const closeDeleteModal = () => {
+    if (deleting) return;
+    setDeletingPlan(null);
+    setDeleteError('');
+  };
+
+  const handleSavePlan = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!planName || !duration || !price) return;
+    setFormError('');
 
-    const supabase = createClient();
-    
-    // In a real app we'd attach the gym_id from the logged-in user.
-    // For now we will rely on Supabase to insert if gym_id allows nullable or we fetch a dummy.
-    // Wait, gym_profiles must exist first. We'll pass a dummy gym_id if it's missing, or we'll get it from auth.
-    // For the MVP, we just assume the first gym profile.
-    const { data: gymProfile } = await supabase.from('gym_profiles').select('gym_id').limit(1).single();
+    const nextErrors: FieldErrors = {};
+    const trimmedName = planName.trim();
+    const parsedDuration = Number(duration);
+    const parsedPrice = Number(price);
 
-    if (!gymProfile) {
-      alert("Please create a Gym Profile first.");
-      return;
+    if (!trimmedName) {
+      nextErrors.name = 'Plan name is required.';
+    }
+    if (!duration.trim() || !Number.isInteger(parsedDuration) || parsedDuration <= 0) {
+      nextErrors.duration = 'Enter a whole number greater than zero.';
+    }
+    if (!price.trim() || !Number.isFinite(parsedPrice) || parsedPrice < 0) {
+      nextErrors.price = 'Enter a valid price (0 or greater).';
     }
 
-    const { error } = await supabase.from('plans').insert([
-      {
-        gym_id: gymProfile.gym_id,
-        name: planName,
-        duration_days: parseInt(duration),
-        price: parseInt(price),
-        features_json: features.split('\n').filter(f => f.trim() !== ''),
-      }
-    ]);
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
 
-    if (!error) {
-      fetchPlans();
-      setIsModalOpen(false);
-      // Reset form
-      setPlanName('');
-      setDuration('');
-      setPrice('');
-      setFeatures('');
-    } else {
-      console.error(error);
-      alert("Failed to create plan");
+    setSaving(true);
+    try {
+      const url = editingPlan ? `/api/plans/${editingPlan.id}` : '/api/plans';
+      const method = editingPlan ? 'PATCH' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: trimmedName,
+          durationDays: parsedDuration,
+          price: parsedPrice,
+          features: features
+            .split('\n')
+            .map((f) => f.trim())
+            .filter(Boolean),
+        }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setFormError(data.error ?? `Failed to ${editingPlan ? 'update' : 'create'} plan.`);
+        setSaving(false);
+        return;
+      }
+
+      setIsFormOpen(false);
+      setEditingPlan(null);
+      await fetchPlans();
+    } catch {
+      setFormError('Unable to reach server. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingPlan) return;
+    setDeleteError('');
+    setDeleting(true);
+
+    try {
+      const res = await fetch(`/api/plans/${deletingPlan.id}`, {
+        method: 'DELETE',
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setDeleteError(data.error ?? 'Could not delete plan.');
+        setDeleting(false);
+        return;
+      }
+
+      setDeletingPlan(null);
+      await fetchPlans();
+    } catch {
+      setDeleteError('Unable to reach server. Please try again.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -103,97 +240,225 @@ export default function PlansList() {
         <div className={styles.heroBannerScrim} aria-hidden="true" />
         <div className={styles.heroBannerContent}>
           <h1 className={styles.title}>Membership Plans</h1>
-          <Button variant="primary" onClick={() => setIsModalOpen(true)}>Create Plan</Button>
+          <Button type="button" variant="primary" onClick={openCreateModal}>
+            Create Plan
+          </Button>
         </div>
       </header>
 
-      <div className={styles.grid}>
-        {plans.map((plan) => (
-          <Card key={plan.id} className={styles.planCard}>
-            <CardHeader>
-              <CardTitle>{plan.name}</CardTitle>
-              <CardDescription>
-                <div className={styles.planPrice}>
-                  ₹{plan.price.toLocaleString()} <span className={styles.planDuration}>/ {plan.duration_days} days</span>
-                </div>
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ul className={styles.featuresList}>
-                {(plan.features_json || []).map((feature: string, i: number) => (
-                  <li key={i} className={styles.featureItem}>
-                    <Check size={16} className={styles.checkIcon} />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-              
-              <div className={styles.cardFooter}>
-                <Button variant="ghost">Edit</Button>
-                <Button variant="danger">Delete</Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {loadError && (
+        <div className={styles.errorBanner} role="alert">
+          <span>{loadError}</span>
+          <Button type="button" variant="secondary" onClick={() => void fetchPlans()}>
+            Retry
+          </Button>
+        </div>
+      )}
 
-      {isModalOpen && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modalContent}>
+      {loading ? (
+        <div className={styles.emptyState}>Loading membership plans...</div>
+      ) : plans.length === 0 ? (
+        <div className={styles.emptyState}>
+          No membership plans yet. Create your first plan to get started.
+        </div>
+      ) : (
+        <div className={styles.grid}>
+          {plans.map((plan) => (
+            <Card key={plan.id} className={styles.planCard} data-plan-id={plan.id}>
+              <CardHeader>
+                <CardTitle>{plan.name}</CardTitle>
+                <div className={styles.planPrice}>
+                  ₹{Number(plan.price).toLocaleString('en-IN')}{' '}
+                  <span className={styles.planDuration}>/ {plan.duration_days} days</span>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <ul className={styles.featuresList}>
+                  {(plan.features_json || []).map((feature: string, i: number) => (
+                    <li key={i} className={styles.featureItem}>
+                      <Check size={16} className={styles.checkIcon} />
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className={styles.cardFooter}>
+                  <Button type="button" variant="ghost" onClick={() => openEditModal(plan)}>
+                    Edit
+                  </Button>
+                  <Button type="button" variant="danger" onClick={() => openDeleteModal(plan)}>
+                    Delete
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {isFormOpen && (
+        <div
+          className={styles.modalOverlay}
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeFormModal();
+          }}
+        >
+          <div
+            className={styles.modalContent}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="plan-form-modal-title"
+          >
             <div className={styles.modalHeader}>
-              <h2 className={styles.modalTitle}>Create New Plan</h2>
-              <button className={styles.closeBtn} onClick={() => setIsModalOpen(false)}>
+              <h2 id="plan-form-modal-title" className={styles.modalTitle}>
+                {editingPlan ? 'Edit Plan' : 'Create New Plan'}
+              </h2>
+              <button
+                type="button"
+                className={styles.closeBtn}
+                aria-label="Close plan modal"
+                onClick={closeFormModal}
+              >
                 <X size={24} />
               </button>
             </div>
-            
-            <form onSubmit={handleCreatePlan}>
+
+            <form onSubmit={handleSavePlan} noValidate>
               <div className={styles.modalBody}>
-                <Input 
-                  label="Plan Name" 
-                  placeholder="e.g. Annual VIP" 
+                {formError && (
+                  <p className={styles.formError} role="alert">
+                    {formError}
+                  </p>
+                )}
+
+                <Input
+                  label="Plan Name"
+                  placeholder="e.g. Annual VIP"
                   value={planName}
-                  onChange={(e) => setPlanName(e.target.value)}
-                  required 
+                  onChange={(e) => {
+                    setPlanName(e.target.value);
+                    if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: undefined }));
+                  }}
+                  error={fieldErrors.name}
+                  required
                 />
-                
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                  <Input 
-                    label="Duration (days)" 
-                    type="number" 
-                    placeholder="365" 
+
+                <div className={styles.twoCol}>
+                  <Input
+                    label="Duration (days)"
+                    type="number"
+                    min={1}
+                    step="1"
+                    placeholder="365"
                     value={duration}
-                    onChange={(e) => setDuration(e.target.value)}
-                    required 
+                    onChange={(e) => {
+                      setDuration(e.target.value);
+                      if (fieldErrors.duration) {
+                        setFieldErrors((p) => ({ ...p, duration: undefined }));
+                      }
+                    }}
+                    error={fieldErrors.duration}
+                    required
                   />
-                  <Input 
-                    label="Price (₹)" 
-                    type="number" 
-                    placeholder="12000" 
+                  <Input
+                    label="Price (₹)"
+                    type="number"
+                    min={0}
+                    step="1"
+                    placeholder="12000"
                     value={price}
-                    onChange={(e) => setPrice(e.target.value)}
-                    required 
+                    onChange={(e) => {
+                      setPrice(e.target.value);
+                      if (fieldErrors.price) setFieldErrors((p) => ({ ...p, price: undefined }));
+                    }}
+                    error={fieldErrors.price}
+                    required
                   />
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', display: 'block', marginBottom: 'var(--spacing-1)' }}>
+                  <label htmlFor="plan-features" className={styles.fieldLabel}>
                     Features (one per line)
                   </label>
-                  <textarea 
+                  <textarea
+                    id="plan-features"
                     className={styles.textarea}
-                    placeholder="Access to all equipment&#10;Free locker&#10;Monthly progress tracking"
+                    placeholder={'Access to all equipment\nFree locker\nMonthly progress tracking'}
                     value={features}
                     onChange={(e) => setFeatures(e.target.value)}
                   />
                 </div>
               </div>
-              
+
               <div className={styles.modalFooter}>
-                <Button type="button" variant="ghost" onClick={() => setIsModalOpen(false)}>Cancel</Button>
-                <Button type="submit" variant="primary">Create Plan</Button>
+                <Button type="button" variant="ghost" onClick={closeFormModal} disabled={saving}>
+                  Cancel
+                </Button>
+                <Button type="submit" variant="primary" disabled={saving}>
+                  {saving ? 'Saving...' : editingPlan ? 'Save Changes' : 'Create Plan'}
+                </Button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {deletingPlan && (
+        <div
+          className={styles.modalOverlay}
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeDeleteModal();
+          }}
+        >
+          <div
+            className={styles.modalContent}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="plan-delete-modal-title"
+          >
+            <div className={styles.modalHeader}>
+              <h2 id="plan-delete-modal-title" className={styles.modalTitle}>
+                Delete Plan
+              </h2>
+              <button
+                type="button"
+                className={styles.closeBtn}
+                aria-label="Close delete confirmation"
+                onClick={closeDeleteModal}
+              >
+                <X size={24} />
+              </button>
+            </div>
+
+            <div className={styles.modalBody}>
+              <p className={styles.confirmText}>
+                Are you sure you want to delete{' '}
+                <span className={styles.confirmPlanName}>{deletingPlan.name}</span>? This action
+                cannot be undone.
+              </p>
+
+              {deleteError && (
+                <p className={styles.formError} role="alert">
+                  {deleteError}
+                </p>
+              )}
+            </div>
+
+            <div className={styles.modalFooter}>
+              <Button type="button" variant="ghost" onClick={closeDeleteModal} disabled={deleting}>
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                onClick={() => void handleConfirmDelete()}
+                disabled={deleting}
+              >
+                {deleting ? 'Deleting...' : 'Delete Plan'}
+              </Button>
+            </div>
           </div>
         </div>
       )}

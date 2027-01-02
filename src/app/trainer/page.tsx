@@ -1,12 +1,21 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import { redirect } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { getButtonClasses } from '@/components/ui/Button';
 import { getSessionContext } from '@/utils/supabase/auth';
+import { getRoleHomePath } from '@/utils/roles';
+import { AssignedMembersCard } from './AssignedMembersCard';
 import styles from './trainer.module.css';
 
 export default async function TrainerHomePage() {
   const session = await getSessionContext();
+  if (!session) {
+    redirect('/login?next=%2Ftrainer');
+  }
+  if (session.role !== 'trainer') {
+    redirect(getRoleHomePath(session.role));
+  }
 
   return (
     <div className={styles.container}>
@@ -21,7 +30,7 @@ export default async function TrainerHomePage() {
         />
         <div className={styles.heroBannerScrim} aria-hidden="true" />
         <div className={styles.heroBannerContent}>
-          <h1 className={styles.title}>Hi, {session?.name ?? 'Trainer'}!</h1>
+          <h1 className={styles.title}>Hi, {session.name}!</h1>
           <p className={styles.subText}>
             Your trainer workspace shows only your assigned members and coaching templates (no billing or revenue).
           </p>
@@ -35,8 +44,11 @@ export default async function TrainerHomePage() {
             <CardDescription>Create and manage workout routines for your gym.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Link href="/workout-plans">
-              <Button variant="secondary">Open Workout Plans</Button>
+            <Link
+              href="/workout-plans"
+              className={getButtonClasses({ variant: 'secondary' })}
+            >
+              Open Workout Plans
             </Link>
           </CardContent>
         </Card>
@@ -47,21 +59,17 @@ export default async function TrainerHomePage() {
             <CardDescription>Build meal plans and macro targets for assigned members.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Link href="/diet-plans">
-              <Button variant="secondary">Open Diet Plans</Button>
+            <Link
+              href="/diet-plans"
+              className={getButtonClasses({ variant: 'secondary' })}
+            >
+              Open Diet Plans
             </Link>
           </CardContent>
         </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Assigned Members</CardTitle>
-            <CardDescription>
-              Assigned member roster and progress review screens will be added in step 5.
-            </CardDescription>
-          </CardHeader>
-        </Card>
       </div>
+
+      <AssignedMembersCard />
     </div>
   );
 }

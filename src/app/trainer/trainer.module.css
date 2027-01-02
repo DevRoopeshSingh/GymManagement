@@ -72,3 +72,88 @@
   grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
   gap: 1.25rem;
 }
+
+.assignedCard {
+  width: 100%;
+}
+
+.errorBanner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-md);
+  background-color: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-text);
+  font-size: 0.86rem;
+}
+
+.stateText {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  padding: 0.5rem 0;
+}
+
+.memberList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.memberRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.95rem 1.1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-field);
+}
+
+.memberMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.memberName {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-high);
+}
+
+.memberDetail {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.memberDetail span {
+  color: var(--text-body);
+  font-weight: 500;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.24rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badgePresent {
+  background-color: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success-text);
+}
+
+.badgePending {
+  background-color: var(--bg-tile);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
